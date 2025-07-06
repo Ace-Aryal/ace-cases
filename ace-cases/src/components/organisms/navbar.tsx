@@ -3,10 +3,15 @@ import MaxWidthComponent from "../containers/max-width-container";
 import Link from "next/link";
 import { Button, buttonVariants } from "../ui/button";
 import { ArrowRight } from "lucide-react";
+
+import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
 // ghost button for nav ,
-function Navbar() {
-  const user = true;
-  const isAdmin = true;
+async function Navbar() {
+  const { getUser, getPermissions } = getKindeServerSession();
+  const user = await getUser();
+  const permissionsObj = await getPermissions();
+  const isAdmin = permissionsObj?.permissions.includes("order-administrator"); // RBAC
+
   return (
     <nav
       className="sticky z-[100] w-full h-14 inset-x-0 border-b border-gray-200 top-0 
@@ -16,7 +21,7 @@ function Navbar() {
         {/* navbar takes fullwidth but navlinks do not they take just as the content takes that */}
         <div className="h-14 flex items-center justify-between border-b border-zinc-200">
           <Link href="/" className="flex z-40  font-semibold text-xl">
-            ace<span className="text-green-600">cases</span>
+            <span className="text-green-600">ace</span>cases
           </Link>
           <div className="h-full flex items-center space-x-4">
             {user ? (
@@ -43,15 +48,10 @@ function Navbar() {
                 )}
                 <div className="h-8 w-px bg-zinc-200 hidden sm:block"></div>
 
-                <Link
-                  href="/configure/upload"
-                  className={buttonVariants({
-                    size: "sm",
-                    className: "hidden sm:flex items-center gap-1",
-                  })}
-                >
-                  Create Case
-                  <ArrowRight className="ml-1.5 h-5 w-5" />
+                <Link href="/configure/upload">
+                  <Button className="hidden sm:flex items-center">
+                    Create Case <ArrowRight className="ml-1.5 h-5 w-5" />
+                  </Button>
                 </Link>
               </>
             ) : (
@@ -70,21 +70,17 @@ function Navbar() {
                   href="/api/auth/login"
                   className={buttonVariants({
                     size: "sm",
-                    className: "hidden sm:flex items-center gap-1",
+                    variant: "ghost",
+                    className: "",
                   })}
                 >
                   Login
                 </Link>
                 <div className="h-8 w-px bg-zinc-200 hidden sm:block"></div>
-                <Link
-                  href="/configure/upload"
-                  className={buttonVariants({
-                    size: "sm",
-                    className: "hidden sm:flex items-center gap-1",
-                  })}
-                >
-                  Create Case
-                  <ArrowRight className="ml-1.5 h-5 w-5" />
+                <Link href="/configure/upload">
+                  <Button className="hidden sm:flex items-center">
+                    Create Case <ArrowRight className="ml-1.5 h-5 w-5" />
+                  </Button>
                 </Link>
               </>
             )}

@@ -21,7 +21,7 @@ export default function Home() {
           Phone Case
         </h1>
         <p className="mt-8 text-lg lg:pr-10 max-w-prose text-center lg:text-left text-balance md:text-wrap">
-          ach custom case is a signature piece{" "}
+          Acecases custom case is a signature piece{" "}
           <span className="font-semibold">
             {" "}
             designed by you, curated by us,{" "}
