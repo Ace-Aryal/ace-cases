@@ -119,3 +119,31 @@
     @apply bg-background text-foreground;
   }
 }
+/* 1. Define your animations using standard @keyframes */
+@keyframes marquee {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-50%);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* 2. Create your utility classes inside the @layer directive */
+@layer utilities {
+  .animate-marquee {
+    animation: marquee var(--marquee-duration) linear infinite;
+  }
+  .animate-fade-in {
+    animation: fade-in 0.5s linear forwards;
+  }
+}

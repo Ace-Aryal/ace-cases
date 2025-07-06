@@ -1,5 +1,6 @@
 import MaxWidthComponent from "@/components/containers/max-width-container";
 import Phone from "@/components/organisms/phone";
+import { Reviews } from "@/components/organisms/reviews";
 import { Icons } from "@/components/templates/icons";
 import { Check, Star } from "lucide-react";
 
@@ -105,7 +106,7 @@ export default function Home() {
                 alt="png-for-style"
                 className="absolute -left-6 -bottom-6 select-none h-40"
               />
-              <Phone className="w-64" imgSrc="/testimonials/7.jpg" />
+              <Phone className="w-64" imgSrc="/testimonials/10.jpeg" />
             </div>
           </div>
         </MaxWidthComponent>
@@ -211,6 +212,9 @@ export default function Home() {
             </div>
           </div>
         </MaxWidthComponent>
+        <div className="pt-16">
+          <Reviews />
+        </div>
       </section>
     </div>
   );

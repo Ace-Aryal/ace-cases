@@ -8,7 +8,7 @@ function Phone({ imgSrc, className, dark = false, ...props }: PhoneProps) {
   return (
     <div
       className={cn(
-        "relative pointer-events-none z-50 overflow-hidden rounded-[2.5rem]",
+        "relative pointer-events-none z-50 overflow-hidden rounded-[2rem]",
         className
       )} // hides if the image size is larger than the div
       {...props}
@@ -27,7 +27,7 @@ function Phone({ imgSrc, className, dark = false, ...props }: PhoneProps) {
         <img
           src={imgSrc}
           alt="phone-overlaying-image"
-          className="object-cover"
+          className="object-cover h-full w-full"
         />
       </div>
     </div>
