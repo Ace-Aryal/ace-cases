@@ -9,7 +9,9 @@ import Dropzone, { FileRejection } from "react-dropzone";
 import { toast } from "sonner";
 function UploadPage() {
   const [isDragOver, setIsDragOver] = useState<boolean>(false);
-  const [uploadProgress, setUploadProgress] = useState<number>(0);
+  const [uploadProgress, setUploadProgress] = useState<number>(
+    Math.random() * 40
+  );
   const [isUploading, setIsUploading] = useState(false);
   const router = useRouter();
   const onDropRejected = (files: FileRejection[]) => {
@@ -19,7 +21,6 @@ function UploadPage() {
   const onDropAccepted = async (files: File[]) => {
     setIsDragOver(false);
     setIsUploading(true);
-    setUploadProgress(30);
     const formData = new FormData();
     formData.append("file", files[0]); // "file" should match your API field
 
@@ -40,7 +41,7 @@ function UploadPage() {
       const data: { publicId: string } = await response.json();
       toast.success("Upload sucessful, customize your design now");
       startTransition(() => {
-        void router.push(`configure/design?publicId=${data.publicId}`);
+        void router.push(`/configure/design?publicId=${data.publicId}`);
       });
     } catch (error: unknown) {
       console.error(error);

@@ -1,0 +1,41 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model configuration {
+  id               String  @id
+  originalImageUrl String
+  width            Int
+  height           Int
+  croppedImageurl  String?
+}
+
+// Order
+// - id                 // unique order identifier
+// - userId             // FK to users table (nullable for guests)
+// - originalImageId    // Cloudinary public ID of uploaded image
+// - customizedImageId  // Cloudinary public ID of customized design
+// - phoneModel         // e.g. "iPhone 14 Pro Max"
+// - material           // e.g. "silicone", "leather"
+// - themeColor         // e.g. "#E91E63" or "pastel blue"
+// - phoneNumber        // contact number for delivery updates
+// - status             // e.g. "in_progress(not placed)", "placed", "on the way", "paid", "fulfilled"
+// - price              // final total price (usually stored in cents)
+// - shippingAddress    // JSON with fields like street, city, zip, country
+// - paymentIntentId    // Stripe/Razorpay ID
+// - paymentMethod      // e.g. "card", "COD", "paypal"
+// - createdAt          // timestamp
+// - updatedAt          // timestamp
+// ko kosko delivery hunxa aaja nai manually call garni (free hunxa vaney deliver garni)

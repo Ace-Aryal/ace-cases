@@ -1,3 +1,4 @@
+import { prisma } from "@/lib/prisma";
 import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
 import { v2 as cloudinary, UploadApiResponse } from "cloudinary";
 import { NextRequest, NextResponse } from "next/server";
@@ -46,8 +47,24 @@ export async function POST(req: NextRequest) {
         .end(buffer);
     });
     // upload order to databse with this image url
+    console.log(result, "image response");
+    const dbresponse = await prisma.configuration.create({
+      data: {
+        height: result.height,
+        width: result.width,
+        originalImageUrl: result.url,
+        id: result.public_id,
+      },
+    });
+    if (!dbresponse) {
+      return NextResponse.json(
+        { error: "Database query failed" },
+        { status: 500 }
+      );
+    }
     return NextResponse.json({ publicId: result.public_id });
   } catch (error: unknown) {
+    console.error(error, "err");
     return NextResponse.json(
       {
         error: error instanceof Error ? error.message : "Internal sever error",
