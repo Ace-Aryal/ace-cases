@@ -2,7 +2,9 @@ import MaxWidthComponent from "@/components/containers/max-width-container";
 import Phone from "@/components/organisms/phone";
 import { Reviews } from "@/components/organisms/reviews";
 import { Icons } from "@/components/templates/icons";
-import { Check, Star } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { ArrowRight, Check, Star } from "lucide-react";
+import Link from "next/link";
 
 export default function Home() {
   return (
@@ -90,6 +92,11 @@ export default function Home() {
                 </p>
               </div>
             </div>
+            <Link href="/configure/upload" className="mx-auto mt-8 sm:hidden">
+              <Button>
+                Create my case <ArrowRight className="h-4 w-4 ml-1.5" />
+              </Button>
+            </Link>
           </div>
           <div
             className="col-span-full lg:col-span-1 w-full flex justify-center px:8 sm:px-16 md:px-0 mt-32 
@@ -144,11 +151,11 @@ export default function Home() {
               <div className="text-lg leading-8">
                 <p>
                   "I was honestly blown away by the quality of my custom
-                  AceCase. The colors are incredibly vibrant, and{" "}
+                  AceCase. The colors are incredibly vibrant, and the print
+                  feels like{" "}
                   <span className="bg-slate-800 text-white p-0.5">
                     {" "}
-                    the print feels like it will last a long time without
-                    fading.
+                    it will last a long time without fading.
                   </span>{" "}
                   Even better, the case is slim but still offers enough
                   protection—I’ve already dropped my phone once and it came out
@@ -185,9 +192,10 @@ export default function Home() {
                 <p>
                   "I used AceCases’ design tool to upload my own artwork, and I
                   was a bit nervous about how it would look on the actual case.
-                  But it{" "}
+                  But it turned out amazing,{" "}
                   <span className="bg-slate-800 text-white p-0.5">
-                    turned out amazing, exactly like the digital preview.{" "}
+                    {" "}
+                    exactly like the digital preview.{" "}
                   </span>
                   The case is lightweight, yet feels durable enough to handle
                   daily use. It’s such a joy to carry around something that’s
@@ -215,6 +223,69 @@ export default function Home() {
         <div className="pt-16">
           <Reviews />
         </div>
+      </section>
+      <section>
+        <MaxWidthComponent className="py-24">
+          <div className="mb-12 px-6 lg:px-8">
+            <div className="mx-auto max-w-2xl sm:text-center">
+              <h2
+                className="order-1 text-5xl sm:text-6xl text-gray-900  tracking-tight text-balance 
+            !leading-tight font-bold text-center mt-2"
+              >
+                Upload your designs and get{" "}
+                <span className="relative bg-green-600 text-white px-1">
+                  Your own case{" "}
+                </span>
+              </h2>
+            </div>
+          </div>
+          <div className="mx-auto max-w-6xl px-6 lg:px-8">
+            <div className="relative flex flex-col items-center md:grid grid-cols-2 gap-40">
+              <img
+                src="/arrow.png"
+                alt="arrow-png-decoration"
+                className="absolute top-[25rem] md:top-1/2 -translate-y-1/2 z-10 left-1/2 -translate-x-1/2
+                rotate-90 md:rotate-0"
+              />
+              <div
+                className="relative h-80 md:h-full w-full md:justify-self-end max-w-sm rounded-xl bg-gray-900/5
+              ring-inset ring-gray-900/10 lg:rounded-2xl"
+              >
+                <img
+                  src="/testimonials/14.jpeg"
+                  alt="before-image"
+                  className="rounded-md object-cover bg-white shadow-2xl ring-1 ring-gray-900/10 h-full w-full"
+                />
+              </div>
+              <Phone className="w-60" imgSrc="/testimonials/14.jpeg" />
+            </div>
+          </div>
+          <ul className="mx-auto mt-12 max-w-prose sm:text-lg space-y-2 w-fit">
+            <li className="w-fit">
+              <Check className="h-5 w-5 text-green-600 inline mr-1.5" />
+              High-quality material options
+            </li>
+            <li className="w-fit">
+              <Check className="h-5 w-5 text-green-600 inline mr-1.5" />
+              Scratch and fingerprint resistant
+            </li>
+            <li className="w-fit">
+              <Check className="h-5 w-5 text-green-600 inline mr-1.5" />
+              Wireless charging compatible
+            </li>
+            <li className="w-fit">
+              <Check className="h-5 w-5 text-green-600 inline mr-1.5" />1 year
+              print warranty
+            </li>
+            <div className="flex justify-center">
+              <Link href="/configure/upload" className="mx-auto mt-8">
+                <Button>
+                  Create case now <ArrowRight className="h-4 w-4 ml-1.5" />
+                </Button>
+              </Link>
+            </div>
+          </ul>
+        </MaxWidthComponent>
       </section>
     </div>
   );
