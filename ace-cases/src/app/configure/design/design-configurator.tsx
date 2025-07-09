@@ -1,14 +1,37 @@
 "use client";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
-import { cn } from "@/lib/utils";
+import { cn, formatPrice } from "@/lib/utils";
 import NextImage from "next/image";
 import { Rnd } from "react-rnd";
 import React, { useState } from "react";
 import HandleComponent from "./handle-component";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Radio, RadioGroup } from "@headlessui/react";
-import { COLORS } from "@/validators/options-validartor";
+import { Description, Radio, RadioGroup } from "@headlessui/react";
+import {
+  COLORS,
+  FINISHES,
+  MATERIALS,
+  MODELS,
+} from "@/validators/options-validartor";
 import { Label } from "@/components/ui/label";
+import { Label as HeadlessLabel } from "@headlessui/react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { ArrowRight, Check, ChevronsUpDown } from "lucide-react";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
 type DesignConfiguratorProps = {
   publicId: string;
   imageURL: string;
@@ -22,8 +45,16 @@ function DesignConfigurator({
   imageDimensions,
   imageURL,
 }: DesignConfiguratorProps) {
-  const [option, setOption] = useState<{ color: (typeof COLORS)[number] }>({
+  const [option, setOption] = useState<{
+    color: (typeof COLORS)[number]; // syntax to get a element type form an typed array
+    model: (typeof MODELS.options)[number];
+    material: (typeof MATERIALS.options)[number];
+    finish: (typeof FINISHES.options)[number];
+  }>({
     color: COLORS[0],
+    model: MODELS.options[0],
+    material: MATERIALS.options[0],
+    finish: FINISHES.options[0],
   });
   const bgColorMap = {
     "zinc-900": "bg-zinc-900",
@@ -105,43 +136,174 @@ function DesignConfigurator({
             </h2>
             <div className="h-px bg-zinc-200 my-6" />
             <div className="relative mt-4 h-full flex flex-col justify-between">
-              <RadioGroup
-                value={option.color}
-                onChange={(val) => {
-                  setOption((prevVal) => ({
-                    ...prevVal,
-                    color: val,
-                  }));
-                }}
-              >
-                <Label>Color : {option.color.label}</Label>
-                <div className="mt-3 flex gap-3 items-center space-x-3">
-                  {COLORS.map((color) => (
-                    <Radio
-                      key={color.value}
-                      value={color}
-                      className={({ checked }) =>
-                        cn(
-                          ` -m-0.5 flex cursor-pointer items-center justify-center rounded-full 
+              <div className="flex flex-col gap-5">
+                <RadioGroup
+                  value={option.color}
+                  onChange={(val) => {
+                    setOption((prevVal) => ({
+                      ...prevVal,
+                      color: val,
+                    }));
+                  }}
+                >
+                  <Label>Color : {option.color.label}</Label>
+                  <div className="mt-3 flex gap-3 items-center space-x-3">
+                    {COLORS.map((color) => (
+                      <Radio
+                        key={color.value}
+                        value={color}
+                        className={({ checked }) =>
+                          cn(
+                            ` -m-0.5 flex cursor-pointer items-center justify-center rounded-full 
                         p-0.5  active:ring-0 focus:ring-0 active:outline-none focus:outline-none border-2
                         border-transparent hover:border-${color.tw} focus:border-${color.tw}`,
-                          { [`${borderColorMap[color.tw]}`]: checked }
-                        )
-                      }
-                    >
-                      <span
-                        className={cn(
-                          `${bgColorMap[color.tw]}`,
-                          "h-8 w-8 rounded-full border border-black border-opacity-10"
-                        )}
-                      ></span>
-                    </Radio>
-                  ))}
+                            { [`${borderColorMap[color.tw]}`]: checked }
+                          )
+                        }
+                      >
+                        <span
+                          className={cn(
+                            `${bgColorMap[color.tw]}`,
+                            "h-8 w-8 rounded-full border border-black border-opacity-10"
+                          )}
+                        ></span>
+                      </Radio>
+                    ))}
+                  </div>
+                </RadioGroup>
+                <div className="relative flex flex-col gap-3 w-full">
+                  <Label>Model</Label>
+
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button
+                        variant="outline"
+                        role="combobox"
+                        className="flex justify-between w-full"
+                      >
+                        {option.model.label}
+                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent>
+                      <Command>
+                        <CommandInput
+                          placeholder="Search phone model..."
+                          className="h-10"
+                        />
+                        <CommandList>
+                          <CommandEmpty>No framework found.</CommandEmpty>
+                          <CommandGroup>
+                            {MODELS.options.map((model) => (
+                              <CommandItem
+                                key={model.value}
+                                value={model.value}
+                                className={cn("", {
+                                  "bg-gray-200":
+                                    option.model.value === model.value,
+                                })}
+                                onSelect={() => {
+                                  setOption((prev) => ({ ...prev, model }));
+                                }}
+                              >
+                                {model.label}
+                                <Check
+                                  className={cn(
+                                    "ml-auto",
+                                    option.model.value === model.value
+                                      ? "opacity-100"
+                                      : "opacity-0"
+                                  )}
+                                />
+                              </CommandItem>
+                            ))}
+                          </CommandGroup>
+                        </CommandList>
+                      </Command>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 </div>
-              </RadioGroup>
+                {[MATERIALS, FINISHES].map(
+                  ({ name, options: selectableOptions }) => (
+                    <RadioGroup
+                      key={name}
+                      value={option[name]}
+                      onChange={(val) => {
+                        setOption((prev) => ({
+                          ...prev,
+                          [name]: val,
+                        }));
+                      }}
+                    >
+                      <Label className="captialize">{name}</Label>
+                      <div className="mt-3 space-y-4">
+                        {selectableOptions.map((option) => (
+                          <Radio
+                            key={option.value}
+                            value={option}
+                            className={({ checked }) =>
+                              cn(
+                                `relative block cursor-pointer rounded-lg bg-white px-6 py-4 shadow-sm 
+                                border-2 border-zinc-200 focus:outline-none ring-0 focus:ring-zero outline-none *:
+                                sm:flex sm:justify-between
+                                `,
+                                {
+                                  "border-primary": checked,
+                                }
+                              )
+                            }
+                          >
+                            <span className="flex items-center">
+                              <span className="flex flex-col text-sm">
+                                <HeadlessLabel
+                                  as="span"
+                                  className="font-medium text-gray-900"
+                                >
+                                  {option.label}
+                                </HeadlessLabel>
+                                {option.description ? (
+                                  <Description
+                                    as="span"
+                                    className="text-gray-500"
+                                  >
+                                    <span className="block sm:inline">
+                                      {option.description}
+                                    </span>
+                                  </Description>
+                                ) : null}
+                              </span>
+                            </span>
+                            <Description
+                              as="span"
+                              className="mt-2 flex text-sm sm:ml-4"
+                            >
+                              <span className="font-medium text-gray-900">
+                                {formatPrice(option.price)}
+                              </span>
+                            </Description>
+                          </Radio>
+                        ))}
+                      </div>
+                    </RadioGroup>
+                  )
+                )}
+              </div>
             </div>
           </div>
         </ScrollArea>
+        <div className="w-full p-8 h-16 bg-white">
+          <div className="h-px w-full bg-zinc-200 " />
+          <div className=" w-full flex justify-end items-center">
+            <div className="w-full flex gap-6 items-center">
+              <p className="font-medium whitespace-nowrap py-2">
+                {formatPrice(option.material.price + option.finish.price)}
+              </p>
+              <Button size="sm" className="flex items-center grow">
+                Continue <ArrowRight className="h-4 w-4 ml-1.5 inline" />
+              </Button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
