@@ -3,7 +3,7 @@ import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { cn, formatPrice } from "@/lib/utils";
 import NextImage from "next/image";
 import { Rnd } from "react-rnd";
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import HandleComponent from "./handle-component";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Description, Radio, RadioGroup } from "@headlessui/react";
@@ -23,7 +23,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ArrowRight, Check, ChevronsUpDown } from "lucide-react";
+import { ArrowRight, Check, ChevronsUpDown, Loader2 } from "lucide-react";
 import {
   Command,
   CommandEmpty,
@@ -32,6 +32,7 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
+import { toast } from "sonner";
 type DesignConfiguratorProps = {
   publicId: string;
   imageURL: string;
@@ -66,9 +67,96 @@ function DesignConfigurator({
     "blue-950": "border-blue-950",
     "rose-950": "border-rose-950",
   };
+  const [renderdDimension, setRenderdDimension] = useState({
+    width: imageDimensions.width / 4,
+    height: imageDimensions.height / 4,
+  });
+  const [renderedPosition, setRenderdPosition] = useState({
+    x: 150,
+    y: 205,
+  });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const phoneCaseRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  async function saveConfiguration() {
+    setIsSubmitting(true);
+    try {
+      const {
+        left: caseLeft,
+        top: caseTop,
+        width,
+        height,
+      } = phoneCaseRef.current!.getBoundingClientRect(); // we assert that that ref.current exists and handle null at runtime
+      const { left: conatinerLeft, top: containerTop } =
+        containerRef.current!.getBoundingClientRect();
+      const leftOffset = caseLeft - conatinerLeft;
+      const topOffset = caseTop - containerTop;
+
+      const actualX = renderedPosition.x - leftOffset;
+      const actualY = renderedPosition.y - topOffset;
+
+      const canvas = document.createElement("canvas");
+
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+
+      const userImage = new Image();
+      userImage.crossOrigin = "anonymous";
+      userImage.src = imageURL;
+      await new Promise((resolve) => (userImage.onload = resolve)); // wanit until the image created and passed url to is loaded
+      ctx?.drawImage(
+        userImage,
+        actualX,
+        actualY,
+        renderdDimension.width,
+        renderdDimension.height
+      );
+      const base64 = canvas.toDataURL();
+      const base64Data = base64.split(",")[1]; // ignoring unwanted metadata
+      const blob = base64ToBlob(base64Data, "image/png"); //HTML canvas -> base64string -> blob (like image.png with binary data for image)
+      const file = new File([blob], "filename.png", { type: "image/png" });
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("publicId", publicId);
+      const response = await fetch("/api/images/upload-design", {
+        method: "POST",
+        body: formData,
+      });
+      if (!response.ok) {
+        return toast.error(
+          response.status === 401
+            ? "Unauthorized, please log in first"
+            : "Failed to upload image retry"
+        );
+      }
+      toast.success("Design saved succesfully, watch your design");
+    } catch (error) {
+      console.error(error);
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : typeof error === "string"
+          ? error
+          : "Sorry, couldn't upload image"
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+  function base64ToBlob(base64: string, mimeType: string) {
+    const byteCharaters = atob(base64);
+    const byteNumbers = new Array(byteCharaters.length);
+    for (let i = 0; i < byteCharaters.length; i++) {
+      byteNumbers[i] = byteCharaters.charCodeAt(i);
+    }
+    const byteArray = new Uint8Array(byteNumbers);
+    return new Blob([byteArray], { type: mimeType });
+  }
   return (
-    <div className="relative mt-20 grid grid-cols-3 mb-20 pb-20">
+    <div className="relative mt-20 grid grid-cols-1 lg:grid-cols-3 mb-20 pb-20">
       <div
+        ref={containerRef}
         className="relative h-[37.5rem] overflow-hidden col-span-2 w-full max-w-4xl flex items-center 
       justify-center rounded-lg border-2 border-dashed border-gray-300 p-12 text-center focus:outline-none
       focus:ring-2 focus:ring-primary focus:ring-offset-2"
@@ -76,6 +164,7 @@ function DesignConfigurator({
         <div className="relative w-60 bg-opacity-50 pointer-events-none aspect-[896/1831]">
           {/* image container */}
           <AspectRatio
+            ref={phoneCaseRef}
             ratio={896 / 1831}
             className="pointer-events-none relative z-50 aspect-[896/1831] w-full"
           >
@@ -105,6 +194,24 @@ function DesignConfigurator({
             height: imageDimensions.height / 4,
             width: imageDimensions.width / 4,
           }}
+          onResize={(_, __, ref, ___, { x, y }) => {
+            setRenderdDimension({
+              // 50px-> 50 so split
+              height: parseInt(ref.style.height.slice(0, -2)),
+              width: parseInt(ref.style.width.slice(0, -2)),
+            });
+            setRenderdPosition({
+              x,
+              y,
+            });
+          }}
+          onDrag={(_, data) => {
+            const { x, y } = data;
+            setRenderdPosition({
+              x,
+              y,
+            });
+          }}
           lockAspectRatio
           resizeHandleComponent={{
             bottomLeft: <HandleComponent />,
@@ -124,7 +231,7 @@ function DesignConfigurator({
           </div>
         </Rnd>
       </div>
-      <div className="h-[37.5rem] flex flex-col bg-white">
+      <div className="h-[37.5rem] w-full col-span-full lg:col-span-1 flex flex-col bg-white">
         <ScrollArea className="relative flex-1 overflow-auto">
           <div
             aria-hidden
@@ -298,8 +405,19 @@ function DesignConfigurator({
               <p className="font-medium whitespace-nowrap py-2">
                 {formatPrice(option.material.price + option.finish.price)}
               </p>
-              <Button size="sm" className="flex items-center grow">
-                Continue <ArrowRight className="h-4 w-4 ml-1.5 inline" />
+              <Button
+                disabled={isSubmitting}
+                onClick={saveConfiguration}
+                size="sm"
+                className="flex items-center grow"
+              >
+                {isSubmitting ? (
+                  <Loader2 className="h-5 w-5 animate-spin" />
+                ) : (
+                  <>
+                    Continue <ArrowRight className="h-4 w-4 ml-1.5 inline" />
+                  </>
+                )}
               </Button>
             </div>
           </div>
