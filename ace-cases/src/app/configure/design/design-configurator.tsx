@@ -3,7 +3,7 @@ import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { cn, formatPrice } from "@/lib/utils";
 import NextImage from "next/image";
 import { Rnd } from "react-rnd";
-import React, { useRef, useState } from "react";
+import React, { useRef, useState, useTransition } from "react";
 import HandleComponent from "./handle-component";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Description, Radio, RadioGroup } from "@headlessui/react";
@@ -33,6 +33,9 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { toast } from "sonner";
+import { useMutation } from "@tanstack/react-query";
+import { SaveConfigArgs, saveConfig as updateDb } from "@/lib/actions";
+import { useRouter } from "next/navigation";
 type DesignConfiguratorProps = {
   publicId: string;
   imageURL: string;
@@ -78,6 +81,41 @@ function DesignConfigurator({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const phoneCaseRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const [isPending, startTransition] = useTransition();
+  const router = useRouter();
+  const { mutate: saveConfigs } = useMutation({
+    mutationKey: ["save-config"],
+    mutationFn: async ({
+      color,
+      finish,
+      model,
+      material,
+      configId,
+    }: Omit<SaveConfigArgs, "croppedImageUrl">) => {
+      const url = await saveConfiguration();
+      if (!url || typeof url !== "string") {
+        throw new Error("No url found");
+      }
+      await updateDb({
+        color,
+        finish,
+        model,
+        material,
+        configId,
+        croppedImageUrl: url,
+      });
+    },
+    onError: () => {
+      toast.error("Error Uploading image");
+    },
+    onSuccess: () => {
+      toast.success("Configuration saved sucessfully !");
+      router.push(`configure/preview?id=${publicId}`);
+    },
+    onSettled: () => {
+      setIsSubmitting(false);
+    },
+  });
   async function saveConfiguration() {
     setIsSubmitting(true);
     try {
@@ -123,25 +161,13 @@ function DesignConfigurator({
         method: "POST",
         body: formData,
       });
-      if (!response.ok) {
-        return toast.error(
-          response.status === 401
-            ? "Unauthorized, please log in first"
-            : "Failed to upload image retry"
-        );
+      if (!response.ok || !response.url) {
+        return null;
       }
-      toast.success("Design saved succesfully, watch your design");
+      return response.url;
     } catch (error) {
       console.error(error);
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : typeof error === "string"
-          ? error
-          : "Sorry, couldn't upload image"
-      );
-    } finally {
-      setIsSubmitting(false);
+      return null;
     }
   }
   function base64ToBlob(base64: string, mimeType: string) {
@@ -406,12 +432,22 @@ function DesignConfigurator({
                 {formatPrice(option.material.price + option.finish.price)}
               </p>
               <Button
-                disabled={isSubmitting}
-                onClick={saveConfiguration}
+                disabled={isSubmitting || isPending}
+                onClick={() =>
+                  saveConfigs({
+                    configId: publicId,
+                    color: option.color.value,
+                    finish: option.finish.value,
+                    material: option.material.value,
+                    model: option.model.value,
+                  })
+                }
                 size="sm"
                 className="flex items-center grow"
               >
-                {isSubmitting ? (
+                {isPending ? (
+                  "Redirecting..."
+                ) : isSubmitting ? (
                   <Loader2 className="h-5 w-5 animate-spin" />
                 ) : (
                   <>

@@ -51,22 +51,14 @@ export async function POST(req: NextRequest) {
         .end(buffer);
     });
     // upload order to databse with this image url
-    console.log(result, "image response");
-    const dbresponse = await prisma.configuration.update({
-      where: {
-        id: publicId,
-      },
-      data: {
-        croppedImageurl: result.url,
-      },
+
+    return NextResponse.json<{
+      publicId: string;
+      croppedImageUrl: string;
+    }>({
+      publicId: result.public_id,
+      croppedImageUrl: result.url,
     });
-    if (!dbresponse) {
-      return NextResponse.json(
-        { error: "Database query failed" },
-        { status: 500 }
-      );
-    }
-    return NextResponse.json({ publicId: result.public_id });
   } catch (error: unknown) {
     console.error(error, "err");
     return NextResponse.json(

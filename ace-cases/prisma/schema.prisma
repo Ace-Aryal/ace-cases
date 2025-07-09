@@ -23,7 +23,7 @@ enum OrderStatus {
 enum CaseMaterial {
   silicone
   polycarbonate
-  thermoplatstic
+  thermoplastic
 }
 
 enum CaseFinish {
