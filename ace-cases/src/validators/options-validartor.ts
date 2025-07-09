@@ -9,12 +9,12 @@ export const COLORS = [
   {
     label: "Blue",
     value: "blue",
-    tw: "blue-950",
+    tw: "blue-600",
   },
   {
-    label: "Rose",
-    value: "rose",
-    tw: "rose-950",
+    label: "Emerald",
+    value: "emerald",
+    tw: "emerald-600",
   },
 ] as const;
 
@@ -58,8 +58,7 @@ export const MODELS = {
     { label: "Samsung Galaxy S25+", value: "galaxyS25Plus" }, // mid-flagship :contentReference[oaicite:12]{index=12}
     { label: "Samsung Galaxy S25 Ultra", value: "galaxyS25Ultra" }, // top premium :contentReference[oaicite:13]{index=13}
     { label: "Samsung Galaxy S25 Edge", value: "galaxyS25Edge" }, // ultra-slim flagship :contentReference[oaicite:14]{index=14}
-    { label: "Samsung Galaxy Z Fold 6", value: "galaxyZFold6" }, // foldable :contentReference[oaicite:15]{index=15}
-    { label: "Samsung Galaxy Z Flip 6", value: "galaxyZFlip6" }, // foldable compact :contentReference[oaicite:16]{index=16}
+    // foldable compact :contentReference[oaicite:16]{index=16}
   ],
 };
 

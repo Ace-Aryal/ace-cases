@@ -59,13 +59,13 @@ function DesignConfigurator({
   });
   const bgColorMap = {
     "zinc-900": "bg-zinc-900",
-    "blue-950": "bg-blue-950",
-    "rose-950": "bg-rose-950",
+    "blue-600": "bg-blue-800",
+    "emerald-600": "bg-emerald-800",
   };
   const borderColorMap = {
     "zinc-900": "border-zinc-900",
-    "blue-950": "border-blue-950",
-    "rose-950": "border-rose-950",
+    "blue-600": "border-blue-800",
+    "emerald-600": "border-emerald-800",
   };
   const [renderdDimension, setRenderdDimension] = useState({
     width: imageDimensions.width / 4,

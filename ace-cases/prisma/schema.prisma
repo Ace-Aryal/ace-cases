@@ -14,11 +14,38 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum OrderStatus {
+  fulfilled
+  shippingAddress
+  awaiting_shipment
+}
+
+enum CaseMaterial {
+  silicone
+  polycarbonate
+  thermoplatstic
+}
+
+enum CaseFinish {
+  smooth
+  textured
+}
+
+enum caseColor {
+  blue
+  emerald
+  black
+}
+
 model configuration {
-  id               String  @id
+  id               String        @id
   originalImageUrl String
   width            Int
   height           Int
+  model            String?
+  color            caseColor?
+  material         CaseMaterial?
+  finish           CaseFinish?
   croppedImageurl  String?
 }
 
