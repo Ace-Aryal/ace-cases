@@ -33,7 +33,10 @@ import {
 } from "@/components/ui/command";
 import { toast } from "sonner";
 import { useMutation } from "@tanstack/react-query";
-import { SaveConfigArgs, saveConfig as updateDb } from "@/lib/actions";
+import {
+  SaveConfigArgs,
+  saveConfig as updateDb,
+} from "@/app/configure/design/actions";
 import { useRouter } from "next/navigation";
 type DesignConfiguratorProps = {
   publicId: string;
@@ -93,7 +96,7 @@ function DesignConfigurator({
       configId,
     }: Omit<SaveConfigArgs, "croppedImageUrl" | "croppedImagePublicId">) => {
       const { croppedImageUrl, croppedImagePublicId } =
-        await saveConfiguration();
+        await saveConfiguration(); // updates the configs
       if (!croppedImageUrl || !croppedImagePublicId) {
         throw new Error("No url found");
       }

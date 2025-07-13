@@ -18,15 +18,25 @@ const confettiConfig = {
 };
 import Confetti from "react-dom-confetti";
 import { bgColorMap } from "../design/design-configurator";
-import { AlertTriangle, ArrowRight, Check, Info, Loader2 } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowRight,
+  Check,
+  Info,
+  Loader2,
+  Minus,
+  Plus,
+} from "lucide-react";
 import { formatPrice } from "@/lib/utils";
 import { PRODUCT_PRICES } from "@/config/products";
 import { Button } from "@/components/ui/button";
 import { useMutation } from "@tanstack/react-query";
+import { toast } from "sonner";
 function DesignPreview({ configuration }: { configuration: configuration }) {
   const [showConfetti, setShowConfetti] = useState(false);
   //   explode confetti as we get to preview page
   const { color = "black", model, finish, material } = configuration;
+  const [noOfCases, setNoOfCases] = useState(1);
 
   const tw =
     COLORS.find((supportedColor) => supportedColor.value === color)?.tw ??
@@ -42,11 +52,15 @@ function DesignPreview({ configuration }: { configuration: configuration }) {
   if (finish === "textured") {
     totalprice += PRODUCT_PRICES.finished.textured;
   }
+  totalprice *= noOfCases;
   const isCheckingOut = false;
   const {} = useMutation({
-    mutationKey : ["get-checkout-session"],
-    mutationFn:
-  })
+    mutationKey: ["get-checkout-session"],
+    mutationFn: async () => {
+      console.log("hello");
+    },
+  });
+
   return (
     <>
       {/* only for decoration purpose : confetti */}
@@ -103,6 +117,53 @@ function DesignPreview({ configuration }: { configuration: configuration }) {
           <div className="mt-8">
             <div className="bg-gray-50 p-6 sm:rounded-lg sm:p-8">
               <div className="flow-root text-sm">
+                <div className="flex items-center justify-between py-1 mt-2">
+                  <p className="text-gray-600 capitalize">Quantity</p>
+                  <div className="flex ">
+                    <Button
+                      onClick={() => {
+                        if (noOfCases > 1) {
+                          setNoOfCases((prev) => prev - 1);
+                        } else {
+                          toast.error("Minimum number of items reached");
+                        }
+                      }}
+                    >
+                      <Minus />
+                    </Button>
+                    <input
+                      className="text-center px-2"
+                      value={noOfCases}
+                      type="number"
+                      disabled
+                      max={10}
+                      min={1}
+                      name=""
+                      id=""
+                      onChange={(e) => {
+                        const number = Number(e.target.value);
+                        if (number < 1) {
+                          return toast.error("Minimum quantity is 1 case");
+                        }
+                        if (number > 10) {
+                          return toast.error("Maximum quantity is 10 case");
+                        }
+                        setNoOfCases(number);
+                      }}
+                    />
+                    <Button
+                      onClick={() => {
+                        if (noOfCases < 10) {
+                          setNoOfCases((prev) => prev + 1);
+                        } else {
+                          toast.error("Maximum number of items reached");
+                        }
+                      }}
+                    >
+                      <Plus />
+                    </Button>
+                  </div>
+                </div>
                 <div className="flex items-center justify-between py-1 mt-2">
                   <p className="text-gray-600 capitalize">Base Price</p>
                   <p className="font-medium text-gray-900">

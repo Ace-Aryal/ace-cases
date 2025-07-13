@@ -1,7 +1,7 @@
 "use server";
 
 import { caseColor, CaseFinish, CaseMaterial } from "@/generated/prisma";
-import { prisma } from "./prisma";
+import { prisma } from "../../../lib/prisma";
 import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
 export type SaveConfigArgs = {
   color: caseColor;
@@ -27,9 +27,9 @@ export async function saveConfig({
     if (!user) {
       throw new Error("Unauthorized");
     }
-    const { id } = user;
+    const { id, email } = user;
     //  when user saves design we link user to that design so that we can cart that
-    const response = await prisma.configuration.update({
+    const configResponse = await prisma.configuration.update({
       where: {
         id: configId,
       },
@@ -42,7 +42,23 @@ export async function saveConfig({
         croppedImageurl: croppedImageUrl,
       },
     });
-    console.log(response);
+    if (!configResponse.id) {
+      throw new Error("Save failed");
+    }
+    const userModelExists = await prisma.user.findUnique({
+      where: {
+        id,
+      },
+    });
+    if (!userModelExists?.id) {
+      // does not exist till now
+      await prisma.user.create({
+        data: {
+          id,
+          email: email || "no_email",
+        },
+      });
+    }
   } catch (error) {
     console.error(error);
     throw new Error("Save failed");
