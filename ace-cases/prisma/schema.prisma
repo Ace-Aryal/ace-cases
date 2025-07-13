@@ -38,15 +38,17 @@ enum caseColor {
 }
 
 model configuration {
-  id               String        @id
-  originalImageUrl String
-  width            Int
-  height           Int
-  model            String?
-  color            caseColor?
-  material         CaseMaterial?
-  finish           CaseFinish?
-  croppedImageurl  String?
+  id                   String        @id
+  originalImageUrl     String
+  width                Int
+  height               Int
+  model                String?
+  color                caseColor?
+  material             CaseMaterial?
+  finish               CaseFinish?
+  croppedImagePublicId String?
+  croppedImageurl      String?
+  userId               String?
 }
 
 // Order

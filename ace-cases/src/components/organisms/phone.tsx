@@ -5,6 +5,7 @@ interface PhoneProps extends HTMLAttributes<HTMLDivElement> {
   dark?: boolean;
 } // now we have all the attributes a div element will have
 function Phone({ imgSrc, className, dark = false, ...props }: PhoneProps) {
+  // can pass bg-colors in className
   return (
     <div
       className={cn(

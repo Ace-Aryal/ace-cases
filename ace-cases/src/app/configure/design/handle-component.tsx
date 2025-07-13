@@ -1,5 +1,5 @@
+// this component is used to style the corners of the rnd 
 import React from "react";
-
 function HandleComponent() {
   return (
     <div

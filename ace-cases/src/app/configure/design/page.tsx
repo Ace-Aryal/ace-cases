@@ -1,3 +1,4 @@
+// server component that directly communicates to db
 import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import DesignConfigurator from "./design-configurator";

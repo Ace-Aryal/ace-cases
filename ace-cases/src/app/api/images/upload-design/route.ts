@@ -60,7 +60,7 @@ export async function POST(req: NextRequest) {
       croppedImageUrl: result.url,
     });
   } catch (error: unknown) {
-    console.error(error, "err");
+
     return NextResponse.json(
       {
         error: error instanceof Error ? error.message : "Internal sever error",

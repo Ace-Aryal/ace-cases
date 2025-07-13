@@ -18,6 +18,7 @@ function UploadPage() {
     const file = files[0];
     toast.error("Please select valid file format and image less than 5 MB");
   };
+  // main function to upload file
   const onDropAccepted = async (files: File[]) => {
     setIsDragOver(false);
     setIsUploading(true);
@@ -90,7 +91,7 @@ function UploadPage() {
               {...getRootProps()}
             >
               <input {...getInputProps()} />
-              {/* input is not shown in the page */}
+              {/* input is not shown in the page : type file */}
               {isDragOver ? (
                 <MousePointerSquareDashed className="h-6 w-6 text-zinc-500 mb-2" />
               ) : isUploading || isPending ? (
