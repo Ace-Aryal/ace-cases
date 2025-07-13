@@ -15,9 +15,9 @@ datasource db {
 }
 
 enum OrderStatus {
-  fulfilled
-  shippingAddress
-  awaiting_shipment
+  delivered
+  on_the_way // handed to delivery partner
+  awaiting_shipment // still with printing depart
 }
 
 enum CaseMaterial {
@@ -37,6 +37,12 @@ enum caseColor {
   black
 }
 
+enum methodOfPayment {
+  esewa
+  khalti
+}
+
+// use config model also for cart 
 model configuration {
   id                   String        @id
   originalImageUrl     String
@@ -48,8 +54,69 @@ model configuration {
   finish               CaseFinish?
   croppedImagePublicId String?
   croppedImageurl      String?
-  userId               String?
+
+  Order Order[]
+  Cart  Cart[]
 }
+
+model User {
+  id                String           @id
+  email             String
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+  shippingAddress   ShippingAddress? @relation(fields: [shippingAddressId], references: [id])
+  Order             Order[]
+  Cart              Cart[]
+  shippingAddressId String?
+}
+
+// order modelfor order tracking
+model Order {
+  id              String          @id @default(cuid())
+  configurationId String
+  userId          String
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  methodOfPayment methodOfPayment
+  paymentid       String
+  configuration   configuration   @relation(fields: [configurationId], references: [id])
+  user            User            @relation(fields: [userId], references: [id])
+}
+
+model Cart {
+  id              String        @id @default(cuid())
+  configurationId String
+  userId          String
+  amount          Float
+  isPaid          Boolean       @default(false)
+  status          OrderStatus
+  configuration   configuration @relation(fields: [configurationId], references: [id])
+  user            User          @relation(fields: [userId], references: [id])
+}
+
+model ShippingAddress {
+  id          String  @id @default(cuid())
+  User        User[]
+  houseNumber String? @default("")
+  street      String
+  localLevel  String
+  city        String // district
+  province    String
+  phoneNumber String
+  address     String // in many places landmarks and second address are more popular than federal system
+}
+
+// model BilingAddress {
+//   id          String  @id @default(cuid())
+//   User        User[]
+//   houseNumber String? @default("")
+//   street      String
+//   localLevel  String
+//   city        String // district
+//   province    String
+//   phoneNumber String
+//   address     String 
+// } // implement if COD is implemented
 
 // Order
 // - id                 // unique order identifier
@@ -68,3 +135,4 @@ model configuration {
 // - createdAt          // timestamp
 // - updatedAt          // timestamp
 // ko kosko delivery hunxa aaja nai manually call garni (free hunxa vaney deliver garni)
+// or delivery partner le herxa out of valley ko aafno warehouse bata

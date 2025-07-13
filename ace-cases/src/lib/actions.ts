@@ -37,7 +37,6 @@ export async function saveConfig({
         color,
         finish,
         model,
-        userId: id,
         material,
         croppedImagePublicId,
         croppedImageurl: croppedImageUrl,
