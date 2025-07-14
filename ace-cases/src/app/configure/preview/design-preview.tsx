@@ -33,8 +33,23 @@ import { Button } from "@/components/ui/button";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Label } from "@radix-ui/react-label";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { Select, SelectItem } from "@/components/ui/select";
+import { ComboboxRHF } from "@/components/organisms/combo-box";
+import { PROVINCES } from "@/config/location";
+import {
+  citySchema,
+  CitySchema,
+  localLevelsSchema,
+  LocalLevelsSchema,
+  provinceSchema,
+  ProvinceSchema,
+} from "@/validators/location-validators";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import z from "zod";
+import { label } from "motion/react-client";
+import { capitalize } from "@/lib/capitalize";
 function DesignPreview({
   configuration,
   shippingAddress,
@@ -45,13 +60,62 @@ function DesignPreview({
   const { color = "black", model, finish, material } = configuration;
 
   //   explode confetti as we get to preview page
+  const nepalMobileRegex = /^(9[78]\d{8})$/;
   const [showConfetti, setShowConfetti] = useState(false);
   const [noOfCases, setNoOfCases] = useState(1);
+  const shippingAddressSchema = z.object({
+    province: provinceSchema,
+    city: citySchema,
+    localLevel: localLevelsSchema,
+    street: z.string().min(0, "Street is Required"),
+    address: z.string().min(0, "Address id Required"),
+    phoneNumber: z
+      .string()
+      .regex(nepalMobileRegex, "Invalid Nepal mobile number"),
+  });
+  type ShippingAddressSchema = z.infer<typeof shippingAddressSchema>;
+
+  const defaultShippingAddress = shippingAddress
+    ? {
+        province: {
+          value: shippingAddress.province,
+          label: capitalize(shippingAddress.province),
+        },
+
+        city: {
+          value: shippingAddress.city,
+          label: capitalize(shippingAddress.city),
+        },
+
+        localLevel: {
+          value: shippingAddress.localLevel,
+          label: capitalize(shippingAddress.localLevel),
+        },
+        street: shippingAddress.street, // not lowecased
+        address: shippingAddress.address,
+        phoneNumber: shippingAddress.phoneNumber,
+      }
+    : {
+        province: {
+          label: "",
+          value: "",
+        },
+        city: { label: "", value: "" },
+        localLevel: {
+          label: "",
+          value: "",
+        },
+      };
   const {
     register,
     handleSubmit,
+    control,
+    watch,
     formState: { errors },
-  } = useForm();
+  } = useForm<ShippingAddressSchema>({
+    defaultValues: defaultShippingAddress,
+  });
+  const allValues = watch();
   const tw =
     COLORS.find((supportedColor) => supportedColor.value === color)?.tw ??
     "zinc-900";
@@ -75,6 +139,13 @@ function DesignPreview({
       console.log("hello");
     },
   });
+  async function handleCheckout(formData: ShippingAddressSchema) {
+    console.log("");
+    // call mutation function from here after validation
+    console.log("formData");
+    const validationResult = z.safeParse(shippingAddressSchema, formData);
+    console.log(validationResult);
+  }
 
   return (
     <>
@@ -86,7 +157,7 @@ function DesignPreview({
         <Confetti active={showConfetti} config={confettiConfig} />
       </div>
       <div
-        className="mt-20 grid  grid-cols-1 text-sm sm:grid-cols-12 sm:grid-rows-1
+        className="mt-20 grid  grid-cols-1 text-sm :grid-cols-12 sm:grid-rows-1
          sm:gap-x-6 md:gap-x-8 lg:gap-x-12"
       >
         <div className="sm:col-span-4 md:col-span-3 md:row-span-2 md:row-end-2">
@@ -105,8 +176,8 @@ function DesignPreview({
           </div>
         </div>
         <div className="sm:col-span-12 md:col-span-9 text-base">
-          <div className="grid grid-cols-1 gap-y-8 border-b border-gray-200 py-8 sm:grid-cols-2 sm:gap-x-6 sm:py-6 md:py-10">
-            <div>
+          <div className="grid grid-cols-1 gap-y-8 border-b border-gray-200 py-8 lg:grid-cols-2 sm:gap-x-6 sm:py-6 md:py-10">
+            <div className="pt-3">
               <p className="font-medium text-zinc-950">Highlights</p>
               <ol className="mt-3 text-zinc-700 list-disc list-inside">
                 <li>
@@ -123,15 +194,129 @@ function DesignPreview({
                 <li>Eco friendly packaging</li>
               </ol>
             </div>
-            <div className="flex flex-col">
-              <h3 className="font-medium text-zinc-950">Shipping Address</h3>
-              <div>
-                <Label>Province</Label>
+            <div className="flex flex-col bg-gray-50 p-3 rounded-lg border-1 border-gray-200">
+              <h3 className="font-medium text-md text-zinc-950 mb-2">
+                Shipping Address
+              </h3>
+              <div className="flex flex-col space-y-2">
+                <div className="flex justify-between items-center">
+                  <Label>Phone No.</Label>
+                  <Input
+                    type="number"
+                    {...register("phoneNumber")}
+                    className="w-[250px] bg-white"
+                    placeholder="Enter your phone number "
+                  />
+                </div>
+                <div className="flex justify-between items-center">
+                  {" "}
+                  <Label className="text-md">Province</Label>
+                  <Controller
+                    name="province"
+                    control={control}
+                    rules={{ required: true }}
+                    render={({ field }) => (
+                      <ComboboxRHF
+                        placeholder="Select povince..."
+                        onChange={(val) => {
+                          field.onChange(val);
+                        }}
+                        value={
+                          field.value || {
+                            label: "",
+                            value: "",
+                          }
+                        }
+                        itemsArray={PROVINCES}
+                      />
+                    )}
+                  />
+                </div>
+
+                <div className="flex justify-between items-center">
+                  {" "}
+                  <Label>City/city</Label>
+                  <Controller
+                    name="city"
+                    control={control}
+                    rules={{ required: true }}
+                    render={({ field }) => {
+                      return (
+                        <ComboboxRHF
+                          placeholder="Select city/city..."
+                          onChange={(val) => {
+                            field.onChange(val);
+                          }}
+                          value={
+                            field.value || {
+                              label: "",
+                              value: "",
+                            }
+                          }
+                          itemsArray={
+                            allValues.province?.citys || [
+                              {
+                                label: "",
+                                value: "",
+                              },
+                            ]
+                          }
+                        />
+                      );
+                    }}
+                  />
+                </div>
+
+                <div className="flex justify-between items-center">
+                  {" "}
+                  <Label>Local level</Label>
+                  <Controller
+                    name="localLevel"
+                    control={control}
+                    rules={{ required: true }}
+                    render={({ field }) => (
+                      <ComboboxRHF
+                        placeholder="Select local level..."
+                        onChange={field.onChange}
+                        value={
+                          field.value || {
+                            label: "",
+                            value: "",
+                          }
+                        }
+                        itemsArray={
+                          allValues.city?.localLevels || [
+                            {
+                              label: "",
+                              value: "",
+                            },
+                          ]
+                        }
+                      />
+                    )}
+                  />
+                </div>
+                <div className="flex justify-between items-center">
+                  <Label>Street</Label>
+                  <Input
+                    {...register("street")}
+                    className="w-[250px] bg-white"
+                    placeholder="Enter local street/area"
+                  />
+                </div>
+                <div className="flex justify-between items-center">
+                  <Label>Address</Label>
+                  <Textarea
+                    {...register("address")}
+                    className="w-[250px] bg-white"
+                    placeholder="Enter full address with landmarks e.g.  Lainchaur Katmnandu, infront of Malla Hotel "
+                  />
+                </div>
               </div>
             </div>
           </div>
           <div className="mt-8">
-            <div className="bg-gray-50 p-6 sm:rounded-lg sm:p-8">
+            <div className="bg-gray-50 p-6 sm:rounded-lg sm:p-8 border border-gray-200">
               <div className="flow-root text-sm">
                 <div className="flex items-center justify-between py-1 mt-2">
                   <p className="text-gray-600 capitalize">Quantity</p>
@@ -205,6 +390,7 @@ function DesignPreview({
             </div>
             <div className="flex mt-8 justify-end pb-12">
               <Button
+                onClick={handleSubmit(handleCheckout)}
                 isLoading={isCheckingOut}
                 disabled={isCheckingOut}
                 className="px-4 sm:px-6 lg:px-8"

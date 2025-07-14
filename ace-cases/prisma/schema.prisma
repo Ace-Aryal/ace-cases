@@ -101,7 +101,7 @@ model ShippingAddress {
   houseNumber String? @default("")
   street      String
   localLevel  String
-  city        String // district
+  city        String // city
   province    String
   phoneNumber String
   address     String // in many places landmarks and second address are more popular than federal system
@@ -113,7 +113,7 @@ model ShippingAddress {
 //   houseNumber String? @default("")
 //   street      String
 //   localLevel  String
-//   city        String // district
+//   city        String // city
 //   province    String
 //   phoneNumber String
 //   address     String 

@@ -18,50 +18,68 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-
-export function Combobox({
+import {
+  CitySchema,
+  LocalLevelsSchema,
+  ProvinceSchema,
+} from "@/validators/location-validators";
+type ComboboxProps = {
+  itemsArray: ProvinceSchema[] | CitySchema[] | LocalLevelsSchema[];
+  value: ProvinceSchema | CitySchema | LocalLevelsSchema;
+  onChange: (val: ProvinceSchema | CitySchema | LocalLevelsSchema) => void;
+  placeholder: string;
+};
+export function ComboboxRHF({
   itemsArray,
-}: {
-  itemsArray: { value: string; label: string }[];
-}) {
+  onChange,
+  value,
+  placeholder,
+}: ComboboxProps) {
   const [open, setOpen] = React.useState(false);
-  const [value, setValue] = React.useState("");
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
+      <PopoverTrigger asChild className="">
         <Button
           variant="outline"
           role="combobox"
           aria-expanded={open}
-          className="w-[200px] justify-between"
+          className="w-[250px] justify-between h-fit"
         >
-          {value
-            ? itemsArray.find((framework) => framework.value === value)?.label
-            : "Select framework..."}
+          {value.value
+            ? itemsArray.find(
+                (item) => item.value === value.value && value.value
+              )?.label
+            : placeholder}
           <ChevronsUpDown className="opacity-50" />
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-[200px] p-0">
-        <Command>
-          <CommandInput placeholder="Search framework..." className="h-9" />
+        <Command className="">
+          <CommandInput placeholder={placeholder} />
           <CommandList>
-            <CommandEmpty>No framework found.</CommandEmpty>
+            <CommandEmpty>No item found.</CommandEmpty>
             <CommandGroup>
-              {itemsArray.map((framework) => (
+              {itemsArray.map((item) => (
                 <CommandItem
-                  key={framework.value}
-                  value={framework.value}
+                  className="h-fit"
+                  key={item.value}
+                  value={item.value}
                   onSelect={(currentValue) => {
-                    setValue(currentValue === value ? "" : currentValue);
+                    console.log("curr val", currentValue);
+                    onChange(
+                      itemsArray.find(
+                        (item) => item.value === currentValue
+                      ) || { label: "", value: "" }
+                    );
                     setOpen(false);
                   }}
                 >
-                  {framework.label}
+                  {item.label}
                   <Check
                     className={cn(
                       "ml-auto",
-                      value === framework.value ? "opacity-100" : "opacity-0"
+                      value.value === item.value ? "opacity-100" : "opacity-0"
                     )}
                   />
                 </CommandItem>
