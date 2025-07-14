@@ -1,6 +1,6 @@
 "use client";
 import Phone from "@/components/organisms/phone";
-import { configuration } from "@/generated/prisma";
+import { configuration, ShippingAddress, User } from "@/generated/prisma";
 import { COLORS, MODELS } from "@/validators/options-validartor";
 import React, { useEffect, useState } from "react";
 const confettiConfig = {
@@ -32,18 +32,33 @@ import { PRODUCT_PRICES } from "@/config/products";
 import { Button } from "@/components/ui/button";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
-function DesignPreview({ configuration }: { configuration: configuration }) {
-  const [showConfetti, setShowConfetti] = useState(false);
-  //   explode confetti as we get to preview page
+import { Label } from "@radix-ui/react-label";
+import { useForm } from "react-hook-form";
+import { Select, SelectItem } from "@/components/ui/select";
+function DesignPreview({
+  configuration,
+  shippingAddress,
+}: {
+  configuration: configuration;
+  shippingAddress: ShippingAddress | null | undefined;
+}) {
   const { color = "black", model, finish, material } = configuration;
-  const [noOfCases, setNoOfCases] = useState(1);
 
+  //   explode confetti as we get to preview page
+  const [showConfetti, setShowConfetti] = useState(false);
+  const [noOfCases, setNoOfCases] = useState(1);
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm();
   const tw =
     COLORS.find((supportedColor) => supportedColor.value === color)?.tw ??
     "zinc-900";
   useEffect(() => {
     setShowConfetti(true);
   });
+
   const { label: ModelLabel } = MODELS.options.find(
     ({ value }) => value === model
   )!;
@@ -94,6 +109,11 @@ function DesignPreview({ configuration }: { configuration: configuration }) {
             <div>
               <p className="font-medium text-zinc-950">Highlights</p>
               <ol className="mt-3 text-zinc-700 list-disc list-inside">
+                <li>
+                  High quality durable{" "}
+                  <span className=" font-semibold">{material}</span>
+                </li>
+                <li>Scratch and fingerprint resistance coating</li>
                 <li>Wireless charging compatible</li>
                 <li>Shock absorption</li>
                 <li>Grip texture</li>
@@ -103,15 +123,11 @@ function DesignPreview({ configuration }: { configuration: configuration }) {
                 <li>Eco friendly packaging</li>
               </ol>
             </div>
-            <div>
-              <p className="font-medium text-zinc-950">Material</p>
-              <ol className="mt-3 text-zinc-700 list-disc list-inside">
-                <li>
-                  High quality durable{" "}
-                  <span className=" font-semibold">{material}</span>
-                </li>
-                <li>Scratch and fingerprint resistance coating</li>
-              </ol>
+            <div className="flex flex-col">
+              <h3 className="font-medium text-zinc-950">Shipping Address</h3>
+              <div>
+                <Label>Province</Label>
+              </div>
             </div>
           </div>
           <div className="mt-8">
