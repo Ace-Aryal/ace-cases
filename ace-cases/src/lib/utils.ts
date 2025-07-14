@@ -12,3 +12,4 @@ export function formatPrice(price: number) {
   });
   return formatter.format(price);
 }
+export const NEPALMOBILEREGEX = /^(9[78]\d{8})$/;

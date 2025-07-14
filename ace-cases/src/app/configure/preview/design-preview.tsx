@@ -27,7 +27,7 @@ import {
   Minus,
   Plus,
 } from "lucide-react";
-import { formatPrice } from "@/lib/utils";
+import { formatPrice, NEPALMOBILEREGEX } from "@/lib/utils";
 import { PRODUCT_PRICES } from "@/config/products";
 import { Button } from "@/components/ui/button";
 import { useMutation } from "@tanstack/react-query";
@@ -48,8 +48,9 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import z from "zod";
-import { label } from "motion/react-client";
 import { capitalize } from "@/lib/capitalize";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { createCheckoutSession } from "./actions";
 function DesignPreview({
   configuration,
   shippingAddress,
@@ -60,18 +61,18 @@ function DesignPreview({
   const { color = "black", model, finish, material } = configuration;
 
   //   explode confetti as we get to preview page
-  const nepalMobileRegex = /^(9[78]\d{8})$/;
+
   const [showConfetti, setShowConfetti] = useState(false);
   const [noOfCases, setNoOfCases] = useState(1);
   const shippingAddressSchema = z.object({
     province: provinceSchema,
     city: citySchema,
     localLevel: localLevelsSchema,
-    street: z.string().min(0, "Street is Required"),
-    address: z.string().min(0, "Address id Required"),
+    street: z.string().min(3, "Street is Required"),
+    address: z.string().min(5, "Address is Required"),
     phoneNumber: z
       .string()
-      .regex(nepalMobileRegex, "Invalid Nepal mobile number"),
+      .regex(NEPALMOBILEREGEX, "Invalid Nepal mobile number"),
   });
   type ShippingAddressSchema = z.infer<typeof shippingAddressSchema>;
 
@@ -111,9 +112,11 @@ function DesignPreview({
     handleSubmit,
     control,
     watch,
-    formState: { errors },
+    setValue,
+    formState: { errors, isSubmitting: isCheckingOut },
   } = useForm<ShippingAddressSchema>({
     defaultValues: defaultShippingAddress,
+    resolver: zodResolver(shippingAddressSchema),
   });
   const allValues = watch();
   const tw =
@@ -132,20 +135,39 @@ function DesignPreview({
     totalprice += PRODUCT_PRICES.finished.textured;
   }
   totalprice *= noOfCases;
-  const isCheckingOut = false;
-  const {} = useMutation({
+
+  const { mutate: handleCheckout, isPending } = useMutation({
     mutationKey: ["get-checkout-session"],
-    mutationFn: async () => {
-      console.log("hello");
+    mutationFn: async (formData: ShippingAddressSchema) => {
+      const validationResult = z.safeParse(shippingAddressSchema, formData);
+
+      if (!validationResult.success) {
+        throw new Error("Please make sure your shipping address is configured");
+      }
+      const { province, city, localLevel, address, street, phoneNumber } =
+        formData;
+      try {
+        const orderInitiationResponse = await createCheckoutSession({
+          configId: configuration.id,
+          noOfItems: noOfCases,
+          shippingAddress: {
+            province: province.value,
+            city: city.value,
+            localLevel: localLevel.value,
+            address,
+            street,
+            phoneNumber,
+          },
+        });
+        console.log(orderInitiationResponse, "resp");
+      } catch (error) {
+        throw new Error(
+          error instanceof Error ? error.message : "Internal server error"
+        );
+      }
     },
+    onError: (error) => toast.error("Error: " + error.message),
   });
-  async function handleCheckout(formData: ShippingAddressSchema) {
-    console.log("");
-    // call mutation function from here after validation
-    console.log("formData");
-    const validationResult = z.safeParse(shippingAddressSchema, formData);
-    console.log(validationResult);
-  }
 
   return (
     <>
@@ -172,7 +194,7 @@ function DesignPreview({
           </h3>
           <div className="mt-3 flex items-center gap-1.5 text-base">
             <Check className="h-4 w-4 text-green-500" />
-            In stock and ready to ship
+            In stock and ready to print
           </div>
         </div>
         <div className="sm:col-span-12 md:col-span-9 text-base">
@@ -194,21 +216,27 @@ function DesignPreview({
                 <li>Eco friendly packaging</li>
               </ol>
             </div>
-            <div className="flex flex-col bg-gray-50 p-3 rounded-lg border-1 border-gray-200">
-              <h3 className="font-medium text-md text-zinc-950 mb-2">
+            {/* shipping form */}
+            <div className="flex text-sm flex-col bg-gray-50 p-3 rounded-lg border-1 border-gray-200">
+              <h3 className="font-medium text-md text-zinc-950 mb-4">
                 Shipping Address
               </h3>
               <div className="flex flex-col space-y-2">
-                <div className="flex justify-between items-center">
+                <div className="flex justify-between items-cente space-x-3r">
                   <Label>Phone No.</Label>
                   <Input
                     type="number"
                     {...register("phoneNumber")}
-                    className="w-[250px] bg-white"
+                    className="w-[240px] bg-white"
                     placeholder="Enter your phone number "
                   />
                 </div>
-                <div className="flex justify-between items-center">
+                {errors.phoneNumber && (
+                  <p className="text-sm text-red-600 items-center space-x-3">
+                    {errors.phoneNumber?.message}
+                  </p>
+                )}
+                <div className="flex justify-between ">
                   {" "}
                   <Label className="text-md">Province</Label>
                   <Controller
@@ -219,6 +247,15 @@ function DesignPreview({
                       <ComboboxRHF
                         placeholder="Select povince..."
                         onChange={(val) => {
+                          setValue("city", {
+                            label: "",
+                            value: "",
+                            localLevels: [],
+                          });
+                          setValue("localLevel", {
+                            label: "",
+                            value: "",
+                          });
                           field.onChange(val);
                         }}
                         value={
@@ -232,10 +269,15 @@ function DesignPreview({
                     )}
                   />
                 </div>
+                {errors.province?.value?.message && (
+                  <p className="text-sm text-red-600 ">
+                    {errors.province?.value.message}
+                  </p>
+                )}
 
-                <div className="flex justify-between items-center">
+                <div className="flex justify-between items-center space-x-3">
                   {" "}
-                  <Label>City/city</Label>
+                  <Label>City</Label>
                   <Controller
                     name="city"
                     control={control}
@@ -243,9 +285,13 @@ function DesignPreview({
                     render={({ field }) => {
                       return (
                         <ComboboxRHF
-                          placeholder="Select city/city..."
+                          placeholder="Select district/city..."
                           onChange={(val) => {
                             field.onChange(val);
+                            setValue("localLevel", {
+                              label: "",
+                              value: "",
+                            });
                           }}
                           value={
                             field.value || {
@@ -254,7 +300,7 @@ function DesignPreview({
                             }
                           }
                           itemsArray={
-                            allValues.province?.citys || [
+                            allValues.province?.cities || [
                               {
                                 label: "",
                                 value: "",
@@ -266,14 +312,17 @@ function DesignPreview({
                     }}
                   />
                 </div>
-
-                <div className="flex justify-between items-center">
+                {errors.city?.value?.message && (
+                  <p className="text-sm text-red-600 ">
+                    {errors.city?.value.message}
+                  </p>
+                )}
+                <div className="flex justify-between items-center space-x-3">
                   {" "}
                   <Label>Local level</Label>
                   <Controller
                     name="localLevel"
                     control={control}
-                    rules={{ required: true }}
                     render={({ field }) => (
                       <ComboboxRHF
                         placeholder="Select local level..."
@@ -296,22 +345,37 @@ function DesignPreview({
                     )}
                   />
                 </div>
-                <div className="flex justify-between items-center">
+                {errors.localLevel?.value?.message && (
+                  <p className="text-sm text-red-600 ">
+                    {errors.localLevel?.value.message}
+                  </p>
+                )}
+                <div className="flex justify-between items-center space-x-3">
                   <Label>Street</Label>
                   <Input
                     {...register("street")}
-                    className="w-[250px] bg-white"
+                    className="w-[240px] bg-white"
                     placeholder="Enter local street/area"
                   />
                 </div>
-                <div className="flex justify-between items-center">
+                {errors.street && (
+                  <p className="text-sm text-red-600 ">
+                    {errors.street?.message}
+                  </p>
+                )}
+                <div className="flex justify-between space-x-3">
                   <Label>Address</Label>
                   <Textarea
                     {...register("address")}
-                    className="w-[250px] bg-white"
+                    className="w-[240px] bg-white"
                     placeholder="Enter full address with landmarks e.g.  Lainchaur Katmnandu, infront of Malla Hotel "
                   />
                 </div>
+                {errors.address && (
+                  <p className="text-sm text-red-600 ">
+                    {errors.address?.message}
+                  </p>
+                )}
               </div>
             </div>
           </div>
@@ -390,9 +454,11 @@ function DesignPreview({
             </div>
             <div className="flex mt-8 justify-end pb-12">
               <Button
-                onClick={handleSubmit(handleCheckout)}
-                isLoading={isCheckingOut}
-                disabled={isCheckingOut}
+                onClick={handleSubmit((shippingAddressData) =>
+                  handleCheckout(shippingAddressData)
+                )}
+                isLoading={isCheckingOut || isPending}
+                disabled={isCheckingOut || isPending}
                 className="px-4 sm:px-6 lg:px-8"
               >
                 Check out

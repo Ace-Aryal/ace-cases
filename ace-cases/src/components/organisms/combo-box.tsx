@@ -44,7 +44,7 @@ export function ComboboxRHF({
           variant="outline"
           role="combobox"
           aria-expanded={open}
-          className="w-[250px] justify-between h-fit"
+          className="w-[240px] justify-between h-fit"
         >
           {value.value
             ? itemsArray.find(

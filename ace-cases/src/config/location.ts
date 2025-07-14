@@ -2,7 +2,7 @@ export const PROVINCES = [
   {
     label: "Bagmati",
     value: "bagmati",
-    citys: [
+    cities: [
       {
         label: "Kathmandu (inside ring road)",
         value: "kathmandu-inside",

@@ -1,3 +1,4 @@
+import CryptoJS from "crypto-js";
 export function generateEsewaSignature(
   secretKey: string,
   message: string

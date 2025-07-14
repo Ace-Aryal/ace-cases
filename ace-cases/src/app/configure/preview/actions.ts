@@ -3,14 +3,33 @@
 import { PRODUCT_PRICES } from "@/config/products";
 import { Order } from "@/generated/prisma";
 import { prisma } from "@/lib/prisma";
+import { NEPALMOBILEREGEX } from "@/lib/utils";
 import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
-
+import z from "zod";
+const shippingAddressSchema = z.object({
+  province: z.string(),
+  city: z.string().min(3),
+  localLevel: z.string().min(3),
+  street: z.string().min(3),
+  address: z.string().min(5),
+  phoneNumber: z
+    .string()
+    .regex(NEPALMOBILEREGEX, "Invalid Nepal mobile number"),
+});
+const checkoutSchema = z.object({
+  shippingAddress: shippingAddressSchema,
+});
+type CheckoutSchema = z.infer<typeof checkoutSchema>;
+// check at last all the schema are valid for order object
+type ShippingAddressSchema = z.infer<typeof shippingAddressSchema>;
 export const createCheckoutSession = async ({
   configId,
   noOfItems,
+  shippingAddress,
 }: {
   configId: string;
   noOfItems: number;
+  shippingAddress: ShippingAddressSchema;
 }) => {
   // note : never pass risky information like this from clinet via server actions or api , these should always
   // be called from server and used here internally
@@ -57,4 +76,5 @@ export const createCheckoutSession = async ({
       },
     });
   }
+  return order;
 };
