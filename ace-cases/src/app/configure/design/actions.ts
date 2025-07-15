@@ -27,7 +27,7 @@ export async function saveConfig({
     if (!user) {
       throw new Error("Unauthorized");
     }
-    const { id, email } = user;
+    const { id, email, username } = user;
     //  when user saves design we link user to that design so that we can cart that
     const configResponse = await prisma.configuration.update({
       where: {
@@ -54,8 +54,9 @@ export async function saveConfig({
       // does not exist till now
       await prisma.user.create({
         data: {
+          username: username ?? "no_username",
           id,
-          email: email || "no_email",
+          email: email ?? "no_email",
         },
       });
     }

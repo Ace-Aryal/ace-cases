@@ -75,7 +75,7 @@ function DesignPreview({
       .regex(NEPALMOBILEREGEX, "Invalid Nepal mobile number"),
   });
   type ShippingAddressSchema = z.infer<typeof shippingAddressSchema>;
-
+  console.log("shipping address", shippingAddress);
   const defaultShippingAddress = shippingAddress
     ? {
         province: {
@@ -161,9 +161,7 @@ function DesignPreview({
         });
         console.log(orderInitiationResponse, "resp");
       } catch (error) {
-        throw new Error(
-          error instanceof Error ? error.message : "Internal server error"
-        );
+        throw new Error("Internal server error");
       }
     },
     onError: (error) => toast.error("Error: " + error.message),
@@ -472,7 +470,8 @@ function DesignPreview({
         <Info className="h-4 w-4 text-green-600" />
         <p className=" text-xs font-medium text-center ">
           The above case displayed is for preview purpose only, you will be
-          delivered your selected model's phone case.
+          delivered your selected model's phone case with high quality image you
+          uploaded.
         </p>
       </div>
     </>

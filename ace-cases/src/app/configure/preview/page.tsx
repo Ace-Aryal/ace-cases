@@ -34,6 +34,7 @@ async function PreviewPage({ searchParams }: PreviewPageProps) {
       include: { shippingAddress: true },
     });
   }
+  console.log("user");
   return (
     <DesignPreview
       shippingAddress={user?.shippingAddress}

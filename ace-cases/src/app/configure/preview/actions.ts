@@ -69,10 +69,13 @@ export const createCheckoutSession = async ({
   } else {
     order = await prisma.order.create({
       data: {
+        shippingAddress: {
+          create: shippingAddress,
+        },
         amount: totalprice,
         numberOfItems: noOfItems,
-        configurationId: configuration.id,
-        userId: user.id,
+        user: { connect: { id: user.id } },
+        configuration: { connect: { id: configId } },
       },
     });
   }
