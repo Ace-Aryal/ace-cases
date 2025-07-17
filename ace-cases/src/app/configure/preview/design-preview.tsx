@@ -146,23 +146,19 @@ function DesignPreview({
       }
       const { province, city, localLevel, address, street, phoneNumber } =
         formData;
-      try {
-        const orderInitiationResponse = await createCheckoutSession({
-          configId: configuration.id,
-          noOfItems: noOfCases,
-          shippingAddress: {
-            province: province.value,
-            city: city.value,
-            localLevel: localLevel.value,
-            address,
-            street,
-            phoneNumber,
-          },
-        });
-        console.log(orderInitiationResponse, "resp");
-      } catch (error) {
-        throw new Error("Internal server error");
-      }
+
+      const orderInitiationResponse = await createCheckoutSession({
+        configId: configuration.id,
+        noOfItems: noOfCases,
+        shippingAddress: {
+          province: province.value,
+          city: city.value,
+          localLevel: localLevel.value,
+          address,
+          street,
+          phoneNumber,
+        },
+      });
     },
     onError: (error) => toast.error("Error: " + error.message),
   });

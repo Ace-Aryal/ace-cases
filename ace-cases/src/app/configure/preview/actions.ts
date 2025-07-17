@@ -6,6 +6,9 @@ import { prisma } from "@/lib/prisma";
 import { NEPALMOBILEREGEX } from "@/lib/utils";
 import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
 import z from "zod";
+import { v4 as uuidV4 } from "uuid";
+import { generateEsewaSignature } from "@/lib/generateEsewaSignature";
+
 const shippingAddressSchema = z.object({
   province: z.string(),
   city: z.string().min(3),
@@ -19,6 +22,16 @@ const shippingAddressSchema = z.object({
 const checkoutSchema = z.object({
   shippingAddress: shippingAddressSchema,
 });
+const requiredEnvVars = [
+  "NEXT_PUBLIC_BASE_URL",
+  "ESEWA_MERCHANT_CODE",
+  "ESEWA_SECRET_KEY",
+];
+for (const envVar of requiredEnvVars) {
+  if (!process.env[envVar]) {
+    throw new Error("Environment varibale not found " + envVar);
+  }
+}
 type CheckoutSchema = z.infer<typeof checkoutSchema>;
 // check at last all the schema are valid for order object
 type ShippingAddressSchema = z.infer<typeof shippingAddressSchema>;

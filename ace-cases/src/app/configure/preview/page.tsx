@@ -35,12 +35,7 @@ async function PreviewPage({ searchParams }: PreviewPageProps) {
     });
   }
   console.log("user");
-  return (
-    <DesignPreview
-      shippingAddress={user?.shippingAddress}
-      configuration={configuration}
-    />
-  );
+  return <DesignPreview shippingAddress={null} configuration={configuration} />;
 }
 
 export default PreviewPage;
