@@ -96,16 +96,16 @@ export const createCheckoutSession = async ({
   //
   console.log("initiating esewa payment");
   //
-  const transactionUuid = `${Date.now()}-${uuidV4()}`;
+
   const esewaConfig = {
     amount: totalprice,
     tax_amount: "0",
     total_amount: totalprice + shippingAddress.deliveryCharge,
-    transaction_uuid: transactionUuid,
+    transaction_uuid: order.id,
     product_code: process.env.ESEWA_MERCHANT_CODE,
     product_service_charge: "0",
     product_delivery_charge: shippingAddress.deliveryCharge,
-    success_url: `${process.env.NEXT_PUBLIC_BASE_URL}/success?method=esewa`,
+    success_url: `${process.env.NEXT_PUBLIC_BASE_URL}/success`,
     failure_url: `${process.env.NEXT_PUBLIC_BASE_URL}`,
     signed_field_names: "total_amount,transaction_uuid,product_code",
   };

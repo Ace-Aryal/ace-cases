@@ -2,7 +2,7 @@ import React from "react";
 import MaxWidthComponent from "../containers/max-width-container";
 import Link from "next/link";
 import { Button, buttonVariants } from "../ui/button";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ShoppingBag, ShoppingCart } from "lucide-react";
 
 import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
 // ghost button for nav ,
@@ -23,9 +23,29 @@ async function Navbar() {
           <Link href="/" className="flex z-40  font-semibold text-xl">
             <span className="text-green-600">ace</span>cases
           </Link>
-          <div className="h-full flex items-center space-x-4">
+          <div className="h-full flex items-center space-x-2 sm:space-x-4">
             {user ? (
               <>
+                <Link
+                  href="/orders"
+                  title="Orders"
+                  className={buttonVariants({
+                    size: "sm",
+                    variant: "ghost",
+                  })}
+                >
+                  <ShoppingBag className="h-6 w-6" />
+                </Link>
+                <Link
+                  title="Cart"
+                  href="/cart"
+                  className={buttonVariants({
+                    size: "sm",
+                    variant: "ghost",
+                  })}
+                >
+                  <ShoppingCart className="h-6 w-6 " />
+                </Link>
                 <Link
                   href="/api/auth/logout"
                   className={buttonVariants({
@@ -56,16 +76,6 @@ async function Navbar() {
               </>
             ) : (
               <>
-                <Link
-                  href="/api/auth/register"
-                  className={buttonVariants({
-                    size: "sm",
-                    variant: "ghost",
-                  })}
-                >
-                  Register
-                </Link>
-
                 <Link
                   href="/api/auth/login"
                   className={buttonVariants({

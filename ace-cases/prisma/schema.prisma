@@ -73,20 +73,20 @@ model User {
 
 // order modelfor order tracking
 model Order {
-  id                String           @id @default(cuid())
+  id                String          @id @default(cuid())
   configurationId   String
   userId            String
-  createdAt         DateTime         @default(now())
-  updatedAt         DateTime         @updatedAt
-  methodOfPayment   methodOfPayment?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  methodOfPayment   methodOfPayment @default(esewa)
   paymentid         String?
-  isPaid            Boolean          @default(false)
-  status            OrderStatus      @default(awaiting_shipment)
+  isPaid            Boolean         @default(false)
+  status            OrderStatus     @default(awaiting_shipment)
   numberOfItems     Int
   amount            Float
-  shippingAddress   ShippingAddress  @relation(fields: [shippingAddressId], references: [id])
-  configuration     configuration    @relation(fields: [configurationId], references: [id])
-  user              User             @relation(fields: [userId], references: [id])
+  shippingAddress   ShippingAddress @relation(fields: [shippingAddressId], references: [id])
+  configuration     configuration   @relation(fields: [configurationId], references: [id])
+  user              User            @relation(fields: [userId], references: [id])
   shippingAddressId String
 }
 
