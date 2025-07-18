@@ -101,7 +101,7 @@ function DesignPreview({
           label: "",
           value: "",
         },
-        city: { label: "", value: "" },
+        city: { label: "", value: "", deliveryCharge: 0 },
         localLevel: {
           label: "",
           value: "",
@@ -134,7 +134,7 @@ function DesignPreview({
   if (finish === "textured") {
     totalprice += PRODUCT_PRICES.finished.textured;
   }
-  totalprice *= noOfCases;
+  totalprice = totalprice * noOfCases + allValues.city.deliveryCharge;
 
   const { mutate: handleCheckout, isPending } = useMutation({
     mutationKey: ["get-checkout-session"],
@@ -481,6 +481,12 @@ function DesignPreview({
                     </p>
                   </div>
                 )}
+                <div className="flex items-center justify-between py-1 mt-2">
+                  <p className="text-gray-600 capitalize">Delivery Charge</p>
+                  <p className="font-medium text-gray-900">
+                    {formatPrice(allValues.city.deliveryCharge)}
+                  </p>
+                </div>
                 <div className="my-2 h-px bg-gray-200" />
                 <div className="flex items-center justify-between py-2">
                   <p className="text-gray-900 font-semibold">Order total</p>
