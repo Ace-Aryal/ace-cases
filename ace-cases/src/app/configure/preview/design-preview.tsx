@@ -147,20 +147,63 @@ function DesignPreview({
       const { province, city, localLevel, address, street, phoneNumber } =
         formData;
 
-      const orderInitiationResponse = await createCheckoutSession({
+      const { esewa: paymentData, order } = await createCheckoutSession({
         configId: configuration.id,
         noOfItems: noOfCases,
         shippingAddress: {
           province: province.value,
           city: city.value,
+          deliveryCharge: city.deliveryCharge,
           localLevel: localLevel.value,
           address,
           street,
           phoneNumber,
         },
       });
+      if (!order.id) {
+        throw new Error("Failed to create order");
+      }
+      if (!paymentData.signature) {
+        throw new Error("Error inititating eSewa payment");
+      }
+      toast.success("Redirecting to eSewa payment gateway");
+      const form = document.createElement("form");
+      form.method = "POST";
+      form.action = "https://rc-epay.esewa.com.np/api/epay/main/v2/form";
+
+      const esewaPayload = {
+        amount: paymentData.amount,
+        tax_amount: paymentData.tax_amount,
+        total_amount: paymentData.total_amount,
+        transaction_uuid: paymentData.transaction_uuid,
+        product_code: paymentData.product_code,
+        product_service_charge: paymentData.product_service_charge,
+        product_delivery_charge: paymentData.product_delivery_charge,
+        success_url: paymentData.success_url,
+        failure_url: paymentData.failure_url,
+        signed_field_names: paymentData.signed_field_names,
+        signature: paymentData.signature,
+      };
+      console.log({ esewaPayload });
+      Object.entries(esewaPayload).forEach(([key, value]) => {
+        const input = document.createElement("input");
+        input.type = "hidden";
+        input.name = key;
+        input.value = String(value);
+        form.appendChild(input);
+      });
+
+      document.body.appendChild(form);
+      form.submit();
+      document.body.removeChild(form);
     },
-    onError: (error) => toast.error("Error: " + error.message),
+    onSuccess: () => {
+      toast.success("Order placed sucessfully");
+    },
+    onError: (error) => {
+      console.error(error);
+      toast.error("Error: " + error.message);
+    },
   });
 
   return (
@@ -244,6 +287,7 @@ function DesignPreview({
                           setValue("city", {
                             label: "",
                             value: "",
+                            deliveryCharge: 0,
                             localLevels: [],
                           });
                           setValue("localLevel", {

@@ -99,15 +99,15 @@ model Cart {
 }
 
 model ShippingAddress {
-  id String @id @default(cuid())
-
-  houseNumber String? @default("")
-  street      String
-  localLevel  String
-  city        String // city
-  province    String
-  phoneNumber String
-  address     String // in many places landmarks and second address are more popular than federal system
+  id             String  @id @default(cuid())
+  deliveryCharge Float
+  houseNumber    String? @default("")
+  street         String
+  localLevel     String
+  city           String // city
+  province       String
+  phoneNumber    String
+  address        String // in many places landmarks and second address are more popular than federal system
 
   User  User[]
   Order Order[]

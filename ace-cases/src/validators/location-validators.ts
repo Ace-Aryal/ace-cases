@@ -9,6 +9,7 @@ export type LocalLevelsSchema = z.infer<typeof localLevelsSchema>;
 export const citySchema = z.object({
   label: z.string().min(2, "City is required"),
   value: z.string().min(2, "City is required"),
+  deliveryCharge: z.number().min(0, "Delivery charge can't be in negative"),
   localLevels: z.array(localLevelsSchema),
 });
 export type CitySchema = z.infer<typeof citySchema>;

@@ -6,6 +6,8 @@ export const PROVINCES = [
       {
         label: "Kathmandu (inside ring road)",
         value: "kathmandu-inside",
+        deliveryCharge: 100,
+
         localLevels: [
           ...Array.from({ length: 32 }, (_, i) => ({
             label: `Ward ${i + 1}`,
@@ -16,6 +18,8 @@ export const PROVINCES = [
       {
         label: "Kathmandu (outside ring road)",
         value: "kathmandu-outside",
+        deliveryCharge: 120,
+
         localLevels: [
           { label: "Kirtipur", value: "kirtipur" },
           { label: "Gokarneshwor", value: "gokarneshwor" },
@@ -29,6 +33,7 @@ export const PROVINCES = [
       {
         label: "Bhaktapur",
         value: "bhaktapur",
+        deliveryCharge: 150,
         localLevels: [
           { label: "Bhaktapur Municipality", value: "bhaktapur-municipality" },
           { label: "Madhyapur Thimi", value: "madhyapur-thimi" },
@@ -39,6 +44,8 @@ export const PROVINCES = [
       {
         label: "Lalitpur",
         value: "lalitpur",
+        deliveryCharge: 150,
+
         localLevels: [
           { label: "Lalitpur Metropolitan", value: "lalitpur-metropolitan" },
           { label: "Godawari", value: "godawari" },
@@ -51,3 +58,10 @@ export const PROVINCES = [
     ],
   },
 ];
+
+export const deliveryChargeConfig = {
+  "kathmandu-inside": 100,
+  "kathmandu-outside": 120,
+  laltitpur: 150,
+  bhaktapur: 150,
+};

@@ -12,6 +12,7 @@ import { generateEsewaSignature } from "@/lib/generateEsewaSignature";
 const shippingAddressSchema = z.object({
   province: z.string(),
   city: z.string().min(3),
+  deliveryCharge: z.number().min(0, "Invalid delivery charge"),
   localLevel: z.string().min(3),
   street: z.string().min(3),
   address: z.string().min(5),
@@ -68,7 +69,7 @@ export const createCheckoutSession = async ({
   if (finish === "textured") {
     totalprice += PRODUCT_PRICES.finished.textured;
   }
-  totalprice *= noOfItems;
+  totalprice = noOfItems * totalprice;
   let order: Order | undefined = undefined;
   const existingOrder = await prisma.order.findFirst({
     where: {
@@ -92,5 +93,41 @@ export const createCheckoutSession = async ({
       },
     });
   }
-  return order;
+  //
+  console.log("initiating esewa payment");
+  //
+  const transactionUuid = `${Date.now()}-${uuidV4()}`;
+  const esewaConfig = {
+    amount: totalprice,
+    tax_amount: "0",
+    total_amount: totalprice + shippingAddress.deliveryCharge,
+    transaction_uuid: transactionUuid,
+    product_code: process.env.ESEWA_MERCHANT_CODE,
+    product_service_charge: "0",
+    product_delivery_charge: shippingAddress.deliveryCharge,
+    success_url: `${process.env.NEXT_PUBLIC_BASE_URL}/success?method=esewa`,
+    failure_url: `${process.env.NEXT_PUBLIC_BASE_URL}`,
+    signed_field_names: "total_amount,transaction_uuid,product_code",
+  };
+  const signatureString = `total_amount=${esewaConfig.total_amount},transaction_uuid=${esewaConfig.transaction_uuid},product_code=${esewaConfig.product_code}`;
+  const signature = generateEsewaSignature(
+    process.env.ESEWA_SECRET_KEY!,
+    signatureString
+  );
+  console.log("eSewa config:", { ...esewaConfig, signature });
+  return {
+    order,
+    esewa: {
+      ...esewaConfig,
+      signature,
+      product_service_charge: Number(esewaConfig.product_service_charge),
+      product_delivery_charge: Number(esewaConfig.product_delivery_charge),
+      tax_amount: Number(esewaConfig.tax_amount),
+      total_amount: Number(esewaConfig.total_amount),
+    },
+  };
 };
+
+// export const finishOrder = async ({ paymentId }) => {
+//   //
+// };
