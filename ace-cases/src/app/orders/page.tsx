@@ -1,8 +1,30 @@
 import MaxWidthComponent from "@/components/containers/max-width-container";
 import React from "react";
 import OrderCard from "./order-card";
+import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
+import { prisma } from "@/lib/prisma";
+import { capitalize } from "@/lib/capitalize";
+import { mapOrderStatus } from "@/lib/utils";
 
-function ViewOrdersPage() {
+async function ViewOrdersPage() {
+  const { getUser } = getKindeServerSession();
+  const user = await getUser();
+  if (!user) {
+    return (
+      <MaxWidthComponent className=" flex justify-center items-center h-full w-full py-8">
+        <p>Sorry ! Unable to get authenticate you. Please login</p>
+      </MaxWidthComponent>
+    );
+  }
+  const orders = await prisma.order.findMany({
+    where: {
+      userId: user.id,
+    },
+    include: {
+      configuration: true,
+      shippingAddress: true,
+    },
+  });
   return (
     <MaxWidthComponent className=" flex justify-center py-8">
       <div className="max-w-4xl">
@@ -10,11 +32,9 @@ function ViewOrdersPage() {
           Your orders
         </h1>
         <div className="w-fit grid grid-cols-1 sm:grid-cols-3">
-          <OrderCard
-            productName="Ace Cases Silicone Textured Phone Case"
-            orderedAt="2025-05-05"
-            status="On the way"
-          />
+          {orders.map((order) => {
+            return <OrderCard orderObject={order} key={order.id} />;
+          })}
         </div>
       </div>
     </MaxWidthComponent>
