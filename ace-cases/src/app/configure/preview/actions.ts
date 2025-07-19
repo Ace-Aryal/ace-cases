@@ -78,6 +78,21 @@ export const createCheckoutSession = async ({
     },
   });
   // order gets created but only gets the paid turned true if payment is sucessful
+  const isInCart = await prisma.cart.findFirst({
+    where: {
+      configurationId: configuration.id,
+    },
+  });
+  if (isInCart?.id) {
+    const response = await prisma.cart.delete({
+      where: {
+        id: isInCart?.id,
+      },
+    });
+    if (!response.id) {
+      throw new Error("Failed to clear cart");
+    }
+  }
   if (existingOrder) {
     order = existingOrder;
   } else {

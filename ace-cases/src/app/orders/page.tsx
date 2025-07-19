@@ -28,7 +28,7 @@ async function ViewOrdersPage() {
   return (
     <MaxWidthComponent className=" flex justify-center py-8">
       <div className="max-w-4xl">
-        <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-center mb-8">
+        <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-center mb-8">
           Your orders
         </h1>
         <div className="w-fit grid grid-cols-1 gap-6 sm:grid-cols-3">

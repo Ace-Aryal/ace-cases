@@ -5,13 +5,30 @@ import { Button, buttonVariants } from "../ui/button";
 import { ArrowRight, ShoppingBag, ShoppingCart } from "lucide-react";
 
 import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
+import { prisma } from "@/lib/prisma";
 // ghost button for nav ,
 async function Navbar() {
   const { getUser, getPermissions } = getKindeServerSession();
   const user = await getUser();
   const permissionsObj = await getPermissions();
   const isAdmin = permissionsObj?.permissions.includes("order-administrator"); // RBAC
-
+  let noOfCartItems = 0;
+  let noOfOrderItems = 0;
+  if (user) {
+    const response = await prisma.user.findUnique({
+      where: {
+        id: user.id,
+      },
+      include: {
+        Cart: true,
+        Order: true,
+      },
+    });
+    if (response?.id) {
+      noOfCartItems = response.Cart.length;
+      noOfOrderItems = response.Order.length;
+    }
+  }
   return (
     <nav
       className="sticky z-[100] w-full h-14 inset-x-0 border-b border-gray-200 top-0 
@@ -29,12 +46,15 @@ async function Navbar() {
                 <Link
                   href="/orders"
                   title="Orders"
-                  className={buttonVariants({
+                  className={`${buttonVariants({
                     size: "sm",
                     variant: "ghost",
-                  })}
+                  })} relative `}
                 >
-                  <ShoppingBag className="h-6 w-6" />
+                  <div className="absolute text-[0.65rem] text-center -right-0 -top-0 min-h-3.5 min-w-3.5 rounded-full bg-green-600 text-white">
+                    {noOfOrderItems}
+                  </div>
+                  <ShoppingBag className="h-8 w-8  "></ShoppingBag>
                 </Link>
                 <Link
                   title="Cart"
@@ -44,7 +64,7 @@ async function Navbar() {
                     variant: "ghost",
                   })}
                 >
-                  <ShoppingCart className="h-6 w-6 " />
+                  <ShoppingCart className="h-8 w-8 " />
                 </Link>
                 <Link
                   href="/api/auth/logout"
