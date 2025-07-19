@@ -31,7 +31,7 @@ async function ViewOrdersPage() {
         <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-center mb-8">
           Your orders
         </h1>
-        <div className="w-fit grid grid-cols-1 sm:grid-cols-3">
+        <div className="w-fit grid grid-cols-1 gap-6 sm:grid-cols-3">
           {orders.map((order) => {
             return <OrderCard orderObject={order} key={order.id} />;
           })}
