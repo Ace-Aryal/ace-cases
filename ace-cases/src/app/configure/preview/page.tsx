@@ -34,8 +34,16 @@ async function PreviewPage({ searchParams }: PreviewPageProps) {
       include: { shippingAddress: true },
     });
   }
-  console.log("user");
-  return <DesignPreview shippingAddress={null} configuration={configuration} />;
+  if (!user?.id) {
+    notFound();
+  }
+  return (
+    <DesignPreview
+      shippingAddress={null}
+      configuration={configuration}
+      userId={user?.id}
+    />
+  );
 }
 
 export default PreviewPage;

@@ -26,11 +26,13 @@ import {
   Loader2,
   Minus,
   Plus,
+  ShoppingBag,
+  ShoppingCart,
 } from "lucide-react";
 import { formatPrice, NEPALMOBILEREGEX } from "@/lib/utils";
 import { PRODUCT_PRICES } from "@/config/products";
 import { Button } from "@/components/ui/button";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Label } from "@radix-ui/react-label";
 import { Controller, useForm } from "react-hook-form";
@@ -50,16 +52,18 @@ import { Textarea } from "@/components/ui/textarea";
 import z from "zod";
 import { capitalize } from "@/lib/capitalize";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { createCheckoutSession } from "./actions";
+import { addToCartServerAction, createCheckoutSession } from "./actions";
 function DesignPreview({
   configuration,
   shippingAddress,
+  userId,
 }: {
   configuration: configuration;
   shippingAddress: ShippingAddress | null | undefined;
+  userId: string;
 }) {
   const { color = "black", model, finish, material } = configuration;
-
+  const queryClient = useQueryClient();
   //   explode confetti as we get to preview page
 
   const [showConfetti, setShowConfetti] = useState(false);
@@ -203,6 +207,22 @@ function DesignPreview({
     onError: (error) => {
       console.error(error);
       toast.error("Error: " + error.message);
+    },
+  });
+  const { mutate: addToCart, isPending: isAddingToCart } = useMutation({
+    mutationKey: ["add-to-cart"],
+    mutationFn: async () => {
+      const cartData = await addToCartServerAction({
+        configurationId: configuration.id,
+        userId,
+      });
+      console.log(cartData);
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+    onSuccess: () => {
+      toast.success("Sucessfully added item to cart");
     },
   });
 
@@ -496,7 +516,17 @@ function DesignPreview({
                 </div>
               </div>
             </div>
-            <div className="flex mt-8 justify-end pb-12">
+
+            <div className="flex space-x-4 mt-8 justify-end pb-12">
+              <Button
+                onClick={() => addToCart()}
+                isLoading={isAddingToCart}
+                disabled={isAddingToCart}
+                className="px-4 sm:px-6 lg:px-8"
+              >
+                Add To Cart
+                <ShoppingCart className="h-4 w-4 ml-1.5 inline" />
+              </Button>{" "}
               <Button
                 onClick={handleSubmit((shippingAddressData) =>
                   handleCheckout(shippingAddressData)
@@ -506,7 +536,7 @@ function DesignPreview({
                 className="px-4 sm:px-6 lg:px-8"
               >
                 Check out
-                <ArrowRight className="h-4 w-4 ml-1.5 inline" />
+                <ShoppingBag className="h-4 w-4 ml-1.5 inline" />
               </Button>{" "}
             </div>
           </div>

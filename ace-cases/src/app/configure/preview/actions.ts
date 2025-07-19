@@ -128,6 +128,39 @@ export const createCheckoutSession = async ({
   };
 };
 
+export const addToCartServerAction = async ({
+  configurationId,
+  userId,
+}: {
+  configurationId: string;
+  userId: string;
+}) => {
+  if (!configurationId) {
+    throw new Error("Configuration not found");
+  }
+  if (!userId) {
+    throw new Error("Invalid user");
+  }
+  const cartAlreadyExists = await prisma.cart.findFirst({
+    where: {
+      configurationId,
+    },
+  });
+  if (cartAlreadyExists) {
+    throw new Error("Item already added to cart");
+  }
+  const createCartResponse = await prisma.cart.create({
+    data: {
+      user: { connect: { id: userId } },
+      configuration: { connect: { id: configurationId } },
+    },
+  });
+  if (!createCartResponse.id) {
+    throw new Error("Failed to add item to cart");
+  }
+  return createCartResponse;
+};
+
 // export const finishOrder = async ({ paymentId }) => {
 //   //
 // };
