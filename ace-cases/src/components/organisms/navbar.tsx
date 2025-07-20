@@ -8,25 +8,30 @@ import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
 import { prisma } from "@/lib/prisma";
 // ghost button for nav ,
 async function Navbar() {
-  const { getUser, getPermissions } = getKindeServerSession();
+  const { getUser, getPermissions, getRoles } = getKindeServerSession();
   const user = await getUser();
   const permissionsObj = await getPermissions();
   const isAdmin = permissionsObj?.permissions.includes("order-administrator"); // RBAC
   let noOfCartItems = 0;
   let noOfOrderItems = 0;
   if (user) {
-    const response = await prisma.user.findUnique({
-      where: {
-        id: user.id,
-      },
-      include: {
-        Cart: true,
-        Order: true,
-      },
-    });
-    if (response?.id) {
-      noOfCartItems = response.Cart.length;
-      noOfOrderItems = response.Order.length;
+    const [cartResponse, orderResponse] = await Promise.all([
+      prisma.cart.count({
+        where: {
+          userId: user.id,
+        },
+      }),
+      prisma.order.count({
+        where: {
+          userId: user.id,
+        },
+      }),
+    ]);
+    if (cartResponse) {
+      noOfCartItems = cartResponse;
+    }
+    if (orderResponse) {
+      noOfOrderItems = orderResponse;
     }
   }
   return (
@@ -40,7 +45,7 @@ async function Navbar() {
           <Link href="/" className="flex z-40  font-semibold text-xl">
             <span className="text-green-600">ace</span>cases
           </Link>
-          <div className="h-full flex items-center space-x-2 sm:space-x-4">
+          <div className="h-full flex items-center sm:space-x-4">
             {user ? (
               <>
                 <Link
@@ -51,19 +56,26 @@ async function Navbar() {
                     variant: "ghost",
                   })} relative `}
                 >
-                  <div className="absolute text-[0.65rem] text-center -right-0 -top-0 min-h-3.5 min-w-3.5 rounded-full bg-green-600 text-white">
-                    {noOfOrderItems}
-                  </div>
+                  {noOfOrderItems > 0 && (
+                    <div className="absolute text-[0.65rem] text-center -right-0 -top-0 min-h-3.5 min-w-3.5 rounded-full bg-green-600 text-white">
+                      {noOfOrderItems}
+                    </div>
+                  )}
                   <ShoppingBag className="h-8 w-8  "></ShoppingBag>
                 </Link>
                 <Link
                   title="Cart"
                   href="/cart"
-                  className={buttonVariants({
+                  className={`${buttonVariants({
                     size: "sm",
                     variant: "ghost",
-                  })}
+                  })} relative`}
                 >
+                  {noOfCartItems > 0 && (
+                    <div className="absolute text-[0.65rem] text-center -right-0 -top-0 min-h-3.5 min-w-3.5 rounded-full bg-green-600 text-white">
+                      {noOfCartItems}
+                    </div>
+                  )}
                   <ShoppingCart className="h-8 w-8 " />
                 </Link>
                 <Link
@@ -75,7 +87,7 @@ async function Navbar() {
                 >
                   Logout
                 </Link>
-                {!!isAdmin && (
+                {isAdmin && (
                   <Link
                     href="/dashboard"
                     className={buttonVariants({
