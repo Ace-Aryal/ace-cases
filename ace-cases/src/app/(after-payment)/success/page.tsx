@@ -2,6 +2,9 @@ import { CheckCircle } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { prisma } from "@/lib/prisma";
+import { Resend } from "resend";
+import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
+import OrderReceivedEmail from "@/components/organisms/order-recieved-email";
 type EsewaResponse = {
   transaction_code: string;
   status: string;
@@ -18,8 +21,10 @@ export default async function OrderSuccessPage({
   searchParams: Promise<{ data: string }>;
 }) {
   const { data: rawData } = await searchParams;
-
+  const resend = new Resend(process.env.RESEND_API_KEY);
   let decoded: EsewaResponse | null = null;
+  const { getUser } = getKindeServerSession();
+  const user = await getUser();
 
   if (rawData) {
     try {
@@ -29,7 +34,7 @@ export default async function OrderSuccessPage({
       console.error("Invalid base64 or JSON", err);
     }
   }
-  if (!rawData || !decoded) {
+  if (!rawData || !decoded?.transaction_uuid || !user?.email) {
     return (
       <div className="min-h-screen max-w-6xl flex flex-col items-center justify-center  text-green-700 px-4">
         <p>No data found....</p>
@@ -47,7 +52,17 @@ export default async function OrderSuccessPage({
         isPaid: true,
       },
     });
+    // work to be done
     console.log("update response", response);
+    // await resend.emails.send({
+    //   from: "AceCases <aryaldeelep@gmail.com>",
+    //   to: user.email,
+    //   subject: "Thanks for your order",
+    //   react: OrderReceivedEmail({
+    //     orderId,
+    //     shippingAddress:
+    //   })
+    // });
     if (!response.id) {
       throw new Error("Order creation failed");
     }
