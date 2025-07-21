@@ -20,7 +20,8 @@ async function viewOrderPage({
     Buffer.from(data, "base64").toString()
   );
   console.log("decoded", decoded);
-  const { configuration, shippingAddress, amount, status, id } = decoded;
+  const { configuration, shippingAddress, amount, status, id, isPaid } =
+    decoded;
   const { color, croppedImageurl } = configuration;
   const statusHeading =
     status === "awaiting_shipment"

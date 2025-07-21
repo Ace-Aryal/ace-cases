@@ -1,4 +1,3 @@
-import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -8,21 +7,13 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+
 import { prisma } from "@/lib/prisma";
 import { formatPrice } from "@/lib/utils";
 import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
-import { Download } from "lucide-react";
 import { notFound } from "next/navigation";
 import React from "react";
-import StatusDropdown from "./status-dropdown";
+import { DashboardDatatable } from "./data-table";
 
 async function DashboardPage({
   searchParams,
@@ -33,9 +24,13 @@ async function DashboardPage({
   if (!page) {
     page = 1;
   }
-  const { getPermissions } = getKindeServerSession();
+  const { getPermissions, getUser } = getKindeServerSession();
+  const user = await getUser();
   const permissionsObj = await getPermissions();
-  const isAdmin = permissionsObj?.permissions.includes("order-administrator");
+  console.log("permission obj", permissionsObj);
+  const isAdmin =
+    permissionsObj?.permissions.includes("order-administrator") ??
+    process.env.ADMIN_ONE_EMAIL === user?.email;
   if (!isAdmin) {
     notFound();
   }
@@ -48,8 +43,6 @@ async function DashboardPage({
       user: true,
       shippingAddress: true,
     },
-    skip: (page - 1) * limit,
-    take: limit,
   });
   const totalPages = await prisma.order.count();
   const lastWeekSum = await prisma.order.aggregate({
@@ -119,60 +112,7 @@ async function DashboardPage({
             </Card>
           </div>
           <h1 className="text-4xl font-bold tracking-tight">Incoming Orders</h1>
-          <Table className="">
-            <TableHeader className="">
-              <TableRow className="">
-                <TableHead className="hidden sm:table-cell">Order ID</TableHead>
-                <TableHead className="hidden sm:table-cell">
-                  Ordered At
-                </TableHead>
-                <TableHead>Customer</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="hidden sm:table-cell">Paid</TableHead>
-                <TableHead className="hidden sm:table-cell">Amount</TableHead>
-                <TableHead className="text-right">Download data</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {orders.map((order) => (
-                <TableRow key={order.id}>
-                  <TableCell className="hidden sm:table-cell">
-                    {order.id}
-                  </TableCell>
-                  <TableCell className="hidden sm:table-cell">
-                    {order.createdAt.toDateString()}
-                  </TableCell>
-                  <TableCell className="font-medium">
-                    {order.user.email}
-                  </TableCell>
-                  <TableCell className="font-medium capitalize">
-                    <StatusDropdown id={order.id} orderStatus={order.status} />
-                  </TableCell>
-                  <TableCell className="hidden sm:table-cell">
-                    {order.isPaid ? "Yes" : "No"}
-                  </TableCell>
-                  <TableCell className="hidden sm:table-cell">
-                    {order.amount}
-                  </TableCell>
-                  <TableCell className="flex justify-end w-full">
-                    <div className="flex gap-2 ">
-                      <Button className="cursor-pointer">
-                        <div className="flex gap-1 items-center text-sm">
-                          <Download className="h-4 w-4 text-white" /> Printing
-                        </div>
-                      </Button>
-
-                      <Button className="cursor-pointer">
-                        <div className="flex gap-1 items-center text-sm">
-                          <Download className="h-4 w-4 text-white" /> Shipping
-                        </div>
-                      </Button>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+          <DashboardDatatable orders={orders} />
         </div>
       </div>
     </div>

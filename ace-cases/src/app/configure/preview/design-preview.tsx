@@ -53,6 +53,7 @@ import z from "zod";
 import { capitalize } from "@/lib/capitalize";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { addToCartServerAction, createCheckoutSession } from "./actions";
+import { useRouter } from "next/navigation";
 function DesignPreview({
   configuration,
   shippingAddress,
@@ -139,7 +140,7 @@ function DesignPreview({
     totalprice += PRODUCT_PRICES.finished.textured;
   }
   totalprice = totalprice * noOfCases + allValues.city.deliveryCharge;
-
+  const router = useRouter();
   const { mutate: handleCheckout, isPending } = useMutation({
     mutationKey: ["get-checkout-session"],
     mutationFn: async (formData: ShippingAddressSchema) => {
@@ -202,6 +203,7 @@ function DesignPreview({
       document.body.removeChild(form);
     },
     onSuccess: () => {
+      router.refresh();
       toast.success("Order placed sucessfully");
     },
     onError: (error) => {
@@ -222,6 +224,7 @@ function DesignPreview({
       toast.error(error.message);
     },
     onSuccess: () => {
+      router.refresh();
       toast.success("Sucessfully added item to cart");
     },
   });

@@ -11,9 +11,13 @@ async function Navbar() {
   const { getUser, getPermissions, getRoles } = getKindeServerSession();
   const user = await getUser();
   const permissionsObj = await getPermissions();
-  const isAdmin = permissionsObj?.permissions.includes("order-administrator"); // RBAC
+
+  const isAdmin =
+    permissionsObj?.permissions.includes("order-administrator") ??
+    process.env.ADMIN_ONE_EMAIL === user?.email; // RBAC
   let noOfCartItems = 0;
   let noOfOrderItems = 0;
+  console.log("navbar permission", isAdmin, user?.email);
   if (user) {
     const [cartResponse, orderResponse] = await Promise.all([
       prisma.cart.count({
@@ -23,6 +27,7 @@ async function Navbar() {
       }),
       prisma.order.count({
         where: {
+          isPaid: true,
           userId: user.id,
         },
       }),

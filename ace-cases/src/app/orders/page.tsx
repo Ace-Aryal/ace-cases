@@ -19,6 +19,7 @@ async function ViewOrdersPage() {
   const orders = await prisma.order.findMany({
     where: {
       userId: user.id,
+      isPaid: true,
     },
     include: {
       configuration: true,
