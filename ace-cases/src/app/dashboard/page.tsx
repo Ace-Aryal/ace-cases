@@ -34,7 +34,7 @@ async function DashboardPage({
   if (!isAdmin) {
     notFound();
   }
-  const limit = 3;
+
   const orders = await prisma.order.findMany({
     orderBy: {
       createdAt: "desc",
@@ -42,6 +42,7 @@ async function DashboardPage({
     include: {
       user: true,
       shippingAddress: true,
+      configuration: true,
     },
   });
   const totalPages = await prisma.order.count();

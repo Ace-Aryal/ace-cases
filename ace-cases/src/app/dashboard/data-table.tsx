@@ -40,9 +40,23 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Order, OrderStatus, ShippingAddress, User } from "@/generated/prisma";
+import {
+  caseColor,
+  CaseFinish,
+  CaseMaterial,
+  configuration,
+  Order,
+  OrderStatus,
+  ShippingAddress,
+  User,
+} from "@/generated/prisma";
 import { cn, formatPrice } from "@/lib/utils";
 import StatusDropdown from "./status-dropdown";
+import Link from "next/link";
+import { capitalize } from "@/lib/capitalize";
+import { printingPdfData } from "../download/printing/page";
+import { findSourceMap } from "node:module";
+import { shippingPdfData } from "../download/shipping/page";
 
 export const columns: ColumnDef<TableData>[] = [
   {
@@ -121,23 +135,69 @@ export const columns: ColumnDef<TableData>[] = [
     enableHiding: false,
     header: () => <p className="text-right">Download Data</p>,
     cell: ({ row }) => {
-      const payment = row.original;
+      const {
+        configuration,
+        shippingAddress,
+        id: orderId,
+        user,
+      } = row.original;
+      const {
+        color,
+        material,
+        model,
+        finish,
+        originalImageUrl,
+        croppedImageurl,
+      } = configuration;
 
+      const { email } = user;
+      const printingPdfData: printingPdfData = {
+        orderId,
+        material: material as CaseMaterial,
+        color: color as caseColor,
+        model: model as string,
+        finish: finish as CaseFinish,
+        originalImageUrl,
+        croppedImageurl: croppedImageurl as string,
+        email,
+      };
+
+      const shippingPdfData: shippingPdfData = {
+        shippingAddress,
+        color: color as caseColor,
+        email,
+        name: `AceCases ${capitalize(model!)} ${capitalize(
+          finish!
+        )} ${capitalize(material!)} phone case`,
+        orderId,
+      };
+      const printingDataEncoded = Buffer.from(
+        JSON.stringify(printingPdfData)
+      ).toString("base64");
+      const shippingDataEncoded = Buffer.from(
+        JSON.stringify(shippingPdfData)
+      ).toString("base64");
       return (
         <div className="flex gap-2 w-full justify-end">
           <Button className="cursor-pointer">
-            <div className="flex gap-1 items-center text-sm">
+            <Link
+              href={`/download/printing?id=${printingDataEncoded}`}
+              className="flex gap-1 items-center text-sm"
+            >
               <Download className="h-4 w-4 text-white" /> Printing
-            </div>
+            </Link>
           </Button>
 
           <Button
             variant={"outline"}
             className="cursor-pointer border-green-600 border text-green-600"
           >
-            <div className="flex gap-1 items-center text-sm">
+            <Link
+              href={`/download/shipping?id=${shippingDataEncoded}`}
+              className="flex gap-1 items-center text-sm"
+            >
               <Download className="h-4 w-4 " /> Shipping
-            </div>
+            </Link>
           </Button>
         </div>
       );
@@ -148,6 +208,7 @@ export const columns: ColumnDef<TableData>[] = [
 type TableData = {
   shippingAddress: ShippingAddress;
   user: User;
+  configuration: configuration;
 } & Order;
 
 export function DashboardDatatable({ orders }: { orders: TableData[] }) {

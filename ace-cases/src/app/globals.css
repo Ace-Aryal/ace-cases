@@ -151,3 +151,9 @@
 .phone-skew {
   @apply transform perspective-[400px] rotate-y-3 skew-x-[11.5deg] -skew-y-[10deg];
 }
+
+@layer base {
+  img {
+    display: initial;
+  }
+}
