@@ -24,12 +24,10 @@ function PhonePreview({
       ? "bg-zinc-950"
       : "bg-emarald-900";
   const handleResize = () => {
-    console.log("here");
     if (!ref.current) {
       return;
     }
     const { height, width } = ref.current?.getBoundingClientRect();
-    console.log("h", height, width);
     setRenderedDimensions({
       height,
       width,

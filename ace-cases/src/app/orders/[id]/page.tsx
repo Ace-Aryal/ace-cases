@@ -19,7 +19,6 @@ async function viewOrderPage({
   const decoded: DecodedData = JSON.parse(
     Buffer.from(data, "base64").toString()
   );
-  console.log("decoded", decoded);
   const { configuration, shippingAddress, amount, status, id, isPaid } =
     decoded;
   const { color, croppedImageurl } = configuration;

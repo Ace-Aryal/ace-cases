@@ -110,7 +110,6 @@ export const createCheckoutSession = async ({
     });
   }
   //
-  console.log("initiating esewa payment");
   //
 
   const esewaConfig = {
@@ -130,7 +129,6 @@ export const createCheckoutSession = async ({
     process.env.ESEWA_SECRET_KEY!,
     signatureString
   );
-  console.log("eSewa config:", { ...esewaConfig, signature });
   return {
     order,
     esewa: {

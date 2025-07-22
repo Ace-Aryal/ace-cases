@@ -47,7 +47,6 @@ export async function POST(req: NextRequest) {
         .end(buffer);
     });
     // upload order to databse with this image url
-    console.log(result, "image response");
     const dbresponse = await prisma.configuration.create({
       data: {
         height: result.height,

@@ -26,7 +26,6 @@ async function ViewCartpage({
   const decoded: DecodedData = JSON.parse(
     Buffer.from(data, "base64").toString()
   );
-  console.log("decoded", decoded);
   const { configuration } = decoded;
   const {
     color,

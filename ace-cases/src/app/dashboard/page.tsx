@@ -27,7 +27,6 @@ async function DashboardPage({
   const { getPermissions, getUser } = getKindeServerSession();
   const user = await getUser();
   const permissionsObj = await getPermissions();
-  console.log("permission obj", permissionsObj);
   const isAdmin =
     permissionsObj?.permissions.includes("order-administrator") ??
     process.env.ADMIN_ONE_EMAIL === user?.email;

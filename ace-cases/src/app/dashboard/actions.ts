@@ -13,7 +13,6 @@ export const switchOrderStatus = async ({
 }) => {
   const { getPermissions } = getKindeServerSession();
   const response = await getPermissions();
-  console.log(response);
   const isAdmin = response?.permissions.includes("order-administrator");
   if (!isAdmin) {
     throw new Error("Unauthorized");

@@ -17,7 +17,6 @@ async function Navbar() {
     process.env.ADMIN_ONE_EMAIL === user?.email; // RBAC
   let noOfCartItems = 0;
   let noOfOrderItems = 0;
-  console.log("navbar permission", isAdmin, user?.email);
   if (user) {
     const [cartResponse, orderResponse] = await Promise.all([
       prisma.cart.count({

@@ -66,7 +66,6 @@ export function ComboboxRHF({
                   key={item.value}
                   value={item.value}
                   onSelect={(currentValue) => {
-                    console.log("curr val", currentValue);
                     onChange(
                       itemsArray.find(
                         (item) => item.value === currentValue

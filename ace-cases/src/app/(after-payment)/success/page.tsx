@@ -59,7 +59,6 @@ export default async function OrderSuccessPage({
     });
 
     // work to be done
-    console.log("update response", response);
     await resend.emails.send({
       from: "AceCases <aryaldeelep@gmail.com>",
       to: user.email,

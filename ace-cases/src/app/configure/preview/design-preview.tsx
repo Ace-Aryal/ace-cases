@@ -80,7 +80,6 @@ function DesignPreview({
       .regex(NEPALMOBILEREGEX, "Invalid Nepal mobile number"),
   });
   type ShippingAddressSchema = z.infer<typeof shippingAddressSchema>;
-  console.log("shipping address", shippingAddress);
   const defaultShippingAddress = shippingAddress
     ? {
         province: {
@@ -189,7 +188,6 @@ function DesignPreview({
         signed_field_names: paymentData.signed_field_names,
         signature: paymentData.signature,
       };
-      console.log({ esewaPayload });
       Object.entries(esewaPayload).forEach(([key, value]) => {
         const input = document.createElement("input");
         input.type = "hidden";
@@ -218,7 +216,6 @@ function DesignPreview({
         configurationId: configuration.id,
         userId,
       });
-      console.log(cartData);
     },
     onError: (error) => {
       toast.error(error.message);

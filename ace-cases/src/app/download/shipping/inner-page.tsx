@@ -25,7 +25,6 @@ function DownloadShippingData() {
   const decodedData: shippingPdfData = JSON.parse(
     Buffer.from(data, "base64").toString()
   );
-  console.log("decoded", decodedData);
   function handleDownload() {
     const element = document.getElementById("noteContainer") as HTMLDivElement;
   }
