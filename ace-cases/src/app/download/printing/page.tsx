@@ -1,9 +1,10 @@
 import React, { Suspense } from "react";
 import DownloadPrintingData from "./inner-page";
+import Loading from "./loading";
 
 function page() {
   return (
-    <Suspense fallback={<p>Loading...</p>}>
+    <Suspense fallback={<Loading />}>
       <DownloadPrintingData />
     </Suspense>
   );
