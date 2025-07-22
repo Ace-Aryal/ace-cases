@@ -4,6 +4,7 @@ import { Reviews } from "@/components/organisms/reviews";
 import { Icons } from "@/components/templates/icons";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Check, Star } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 
 export default function Home() {
@@ -16,7 +17,14 @@ export default function Home() {
         >
           <div className="mx-auto relative col-span-2 text-center lg:text-left flex flex-col items-center lg:items-start">
             <div className="absolute left-0 -top-20 hidden w-28 lg:block">
-              <img src="/snake-1.png" className="w-full" />
+              <Image
+                priority
+                height={200}
+                width={200}
+                alt="Landing page decorative image"
+                src="/snake-1.png"
+                className="w-full"
+              />
             </div>
             <h1
               className="w-fit relative tracking-tight text-balance  mt-16 font-bold 
@@ -103,12 +111,17 @@ export default function Home() {
       lg:mx-0 lg:mt-20 h-fit"
           >
             <div className="relative md:max-w-xl">
-              <img
+              <Image
+                priority
+                fill
                 src="/your-image.png"
                 className="absolute w-40 lg:w-52 left-56 -top-20 select-none hidden sm:block lg:hidden xl:block "
                 alt="png-for-style"
               />
-              <img
+              <Image
+                height={100}
+                width={70}
+                priority
                 src="/line.png"
                 alt="png-for-style"
                 className="absolute -left-6 -bottom-6 select-none h-40"
@@ -132,7 +145,10 @@ export default function Home() {
               </span>{" "}
               say
             </h2>
-            <img
+            <Image
+              height={200}
+              width={200}
+              priority
               src="/snake-2.png"
               className="w-24 order:0 lg:order-2"
               alt=""
@@ -164,7 +180,10 @@ export default function Home() {
                 </p>
               </div>
               <div className="flex gap-4 mt-2">
-                <img
+                <Image
+                  priority
+                  height={457}
+                  width={224}
                   src="/users/user-1.png"
                   alt="reviwer-image"
                   className="rounded-full h-12 w-12 object-cover"
@@ -203,7 +222,10 @@ export default function Home() {
                 </p>
               </div>
               <div className="flex gap-4 mt-2">
-                <img
+                <Image
+                  height={457}
+                  width={224}
+                  priority
                   src="/users/user-2.png"
                   alt="reviwer-image"
                   className="rounded-full h-12 w-12 object-cover"
@@ -241,7 +263,9 @@ export default function Home() {
           </div>
           <div className="mx-auto max-w-6xl px-6 lg:px-8">
             <div className="relative flex flex-col items-center md:grid grid-cols-2 gap-40">
-              <img
+              <Image
+                height={126 * 3}
+                width={31 * 3}
                 src="/arrow.png"
                 alt="arrow-png-decoration"
                 className="absolute top-[25rem] md:top-1/2 -translate-y-1/2 z-10 left-1/2 -translate-x-1/2
@@ -251,7 +275,10 @@ export default function Home() {
                 className="relative h-80 md:h-full w-full md:justify-self-end max-w-sm rounded-xl bg-gray-900/5
               ring-inset ring-gray-900/10 lg:rounded-2xl"
               >
-                <img
+                <Image
+                  priority
+                  height={457}
+                  width={224}
                   src="/testimonials/14.jpeg"
                   alt="before-image"
                   className="rounded-md object-cover bg-white shadow-2xl ring-1 ring-gray-900/10 h-full w-full"

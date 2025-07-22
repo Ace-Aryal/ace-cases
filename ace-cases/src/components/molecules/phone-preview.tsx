@@ -3,6 +3,7 @@ import { caseColor } from "@/generated/prisma";
 import React, { useEffect, useRef, useState } from "react";
 import { AspectRatio } from "../ui/aspect-ratio";
 import { cn } from "@/lib/utils";
+import Image from "next/image";
 
 function PhonePreview({
   croppedImageUrl,
@@ -51,10 +52,11 @@ function PhonePreview({
           top: renderedDimensions.height / 6.22,
         }}
       >
-        <img
+        <Image
           src={croppedImageUrl}
           alt=""
           width={renderedDimensions.width / (3000 / 637)}
+          height={renderedDimensions.height / (3000 / 637)}
           className={cn(
             `phone-skew relative z-20 rounded-t-[15px] rounded-b-[10px] md:rounded-t-[30px]
            md:rounded-b-[20px]`,
@@ -63,7 +65,9 @@ function PhonePreview({
         />
       </div>
       <div className="relative h-full w-full z-40">
-        <img
+        <Image
+          width={224}
+          height={457}
           src="/clearphone.png"
           alt="phone"
           className="pointer-events-none h-full w-full antialiased rounded-md"

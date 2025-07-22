@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import Image from "next/image";
 import React, { HTMLAttributes } from "react";
 interface PhoneProps extends HTMLAttributes<HTMLDivElement> {
   imgSrc: string;
@@ -14,7 +15,9 @@ function Phone({ imgSrc, className, dark = false, ...props }: PhoneProps) {
       )} // hides if the image size is larger than the div
       {...props}
     >
-      <img
+      <Image
+        height={1831}
+        width={896}
         src={
           dark
             ? "/phone-template-dark-edges.png"
@@ -25,7 +28,9 @@ function Phone({ imgSrc, className, dark = false, ...props }: PhoneProps) {
       />
       <div className="absolute -z-10 inset-0">
         {" "}
-        <img
+        <Image
+          height={457}
+          width={224}
           src={imgSrc}
           alt="phone-overlaying-image"
           className="object-cover h-full w-full"
