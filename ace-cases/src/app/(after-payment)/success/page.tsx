@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { Resend } from "resend";
 import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
 import OrderReceivedEmail from "@/components/organisms/order-recieved-email";
+import { Order } from "@/generated/prisma";
 type EsewaResponse = {
   transaction_code: string;
   status: string;
@@ -42,6 +43,7 @@ export default async function OrderSuccessPage({
     );
   }
   const { transaction_uuid: orderId, transaction_code } = decoded;
+
   try {
     const response = await prisma.order.update({
       where: {
@@ -51,18 +53,24 @@ export default async function OrderSuccessPage({
         paymentid: transaction_code,
         isPaid: true,
       },
+      include: {
+        shippingAddress: true,
+      },
     });
+
     // work to be done
     console.log("update response", response);
-    // await resend.emails.send({
-    //   from: "AceCases <aryaldeelep@gmail.com>",
-    //   to: user.email,
-    //   subject: "Thanks for your order",
-    //   react: OrderReceivedEmail({
-    //     orderId,
-    //     shippingAddress:
-    //   })
-    // });
+    await resend.emails.send({
+      from: "AceCases <aryaldeelep@gmail.com>",
+      to: user.email,
+      subject: "Thanks for your order",
+      react: OrderReceivedEmail({
+        orderId,
+        shippingAddress: response.shippingAddress,
+        email: user.email,
+        orderedAt: response.createdAt.toLocaleString(),
+      }),
+    });
     if (!response.id) {
       throw new Error("Order creation failed");
     }

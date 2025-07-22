@@ -5,6 +5,7 @@ import Navbar from "@/components/organisms/navbar";
 import Footer from "@/components/organisms/footer";
 import { Toaster } from "sonner";
 import Providers from "@/components/templates/providers";
+import OrderReceivedEmail from "@/components/organisms/order-recieved-email";
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],

@@ -64,7 +64,7 @@ function DesignPreview({
   userId: string;
 }) {
   const { color = "black", model, finish, material } = configuration;
-  const queryClient = useQueryClient();
+
   //   explode confetti as we get to preview page
 
   const [showConfetti, setShowConfetti] = useState(false);

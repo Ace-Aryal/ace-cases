@@ -28,11 +28,7 @@ const requiredEnvVars = [
   "ESEWA_MERCHANT_CODE",
   "ESEWA_SECRET_KEY",
 ];
-for (const envVar of requiredEnvVars) {
-  if (!process.env[envVar]) {
-    throw new Error("Environment varibale not found " + envVar);
-  }
-}
+
 type CheckoutSchema = z.infer<typeof checkoutSchema>;
 // check at last all the schema are valid for order object
 type ShippingAddressSchema = z.infer<typeof shippingAddressSchema>;
@@ -45,6 +41,11 @@ export const createCheckoutSession = async ({
   noOfItems: number;
   shippingAddress: ShippingAddressSchema;
 }) => {
+  for (const envVar of requiredEnvVars) {
+    if (!process.env[envVar]) {
+      throw new Error("Environment varibale not found " + envVar);
+    }
+  }
   // note : never pass risky information like this from clinet via server actions or api , these should always
   // be called from server and used here internally
   if (noOfItems > 10 || noOfItems < 1) {
