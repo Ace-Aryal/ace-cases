@@ -89,6 +89,7 @@ async function Navbar() {
                     size: "sm",
                     variant: "ghost",
                   })}
+                  prefetch={false}
                 >
                   Logout
                 </Link>
@@ -115,6 +116,7 @@ async function Navbar() {
               <>
                 <Link
                   href="/api/auth/login"
+                  prefetch={false}
                   className={buttonVariants({
                     size: "sm",
                     variant: "ghost",
