@@ -2,6 +2,7 @@
 
 import { cn } from "@/lib/utils";
 import { div } from "motion/react-client";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 const STEPS = [
   {
@@ -51,7 +52,11 @@ function Steps() {
                 )}
               >
                 <span className="flex-shrink-0">
-                  <img
+                  <Image
+                  height={80}
+                  width={80}
+                  alt="current-step-image-decoration"
+                  
                     src={imagePath}
                     className={cn(
                       "flex h-20 w-20 object-contain justify-center items-center",
