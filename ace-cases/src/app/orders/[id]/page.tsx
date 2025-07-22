@@ -9,7 +9,6 @@ type DecodedData = {
 } & Order;
 async function viewOrderPage({
   searchParams,
-  params,
 }: {
   searchParams: Promise<{ data: string }>;
   params: Promise<{ id: string }>;
