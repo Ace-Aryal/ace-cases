@@ -1,6 +1,7 @@
 "use server";
 import { prisma } from "@/lib/prisma";
 import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
+import { error } from "console";
 
 export async function getOrdersAndCartStats() {
   const { getUser } = getKindeServerSession();
@@ -9,6 +10,7 @@ export async function getOrdersAndCartStats() {
     console.log("user", user);
     if (!user) {
       return {
+        error: "No user found",
         cartResponse: null,
         orderResponse: null,
       };
@@ -28,12 +30,14 @@ export async function getOrdersAndCartStats() {
     ]);
     console.log(cartResponse, orderResponse);
     return {
+      error: null,
       cartResponse,
       orderResponse,
     };
   } catch (error) {
     console.error(error);
     return {
+      error,
       cartResponse: null,
       orderResponse: null,
     };
