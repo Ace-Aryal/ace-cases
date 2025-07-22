@@ -239,13 +239,13 @@ function DesignPreview({
         <Confetti active={showConfetti} config={confettiConfig} />
       </div>
       <div
-        className="mt-20 grid  grid-cols-1 text-sm :grid-cols-12 sm:grid-rows-1
+        className="mt-20 flex flex-col items-center md:items-start md:grid   text-sm md:grid-cols-12 sm:grid-rows-1
          sm:gap-x-6 md:gap-x-8 lg:gap-x-12"
       >
-        <div className="sm:col-span-4 md:col-span-3 md:row-span-2 md:row-end-2">
+        <div className="sm:col-span-4 md:col-span-4 md:row-span-2 md:row-end-2">
           <Phone
             imgSrc={configuration.croppedImageurl!}
-            className={bgClassName}
+            className={`${bgClassName} max-w-[300px]`}
           />
         </div>
         <div className="mt-6 sm:col-span-9 sm:mt-0 md:row-end-1">
@@ -258,7 +258,7 @@ function DesignPreview({
           </div>
         </div>
         <div className="sm:col-span-12 md:col-span-9 text-base">
-          <div className="grid grid-cols-1 gap-y-8 border-b border-gray-200 py-8 lg:grid-cols-2 sm:gap-x-6 sm:py-6 md:py-10">
+          <div className="grid grid-cols-1 w- gap-y-8  py-8 lg:grid-cols-2 sm:gap-x-6 sm:py-6 md:py-10">
             <div className="pt-3">
               <p className="font-medium text-zinc-950">Highlights</p>
               <ol className="mt-3 text-zinc-700 list-disc list-inside">
@@ -277,11 +277,11 @@ function DesignPreview({
               </ol>
             </div>
             {/* shipping form */}
-            <div className="flex text-sm flex-col bg-gray-50 p-3 rounded-lg border-1 border-gray-200">
+            <div className="flex w-full text-sm flex-col bg-gray-50 p-3 rounded-lg border-1 border-gray-200">
               <h3 className="font-medium text-md text-zinc-950 mb-4">
                 Shipping Address
               </h3>
-              <div className="flex flex-col space-y-2">
+              <div className="flex flex-col space-y-2 ">
                 <div className="flex justify-between items-cente space-x-3r">
                   <Label>Phone No.</Label>
                   <Input
@@ -440,112 +440,112 @@ function DesignPreview({
               </div>
             </div>
           </div>
-          <div className="mt-8">
-            <div className="bg-gray-50 p-6 sm:rounded-lg sm:p-8 border border-gray-200">
-              <div className="flow-root text-sm">
-                <div className="flex items-center justify-between py-1 mt-2">
-                  <p className="text-gray-600 capitalize">Quantity</p>
-                  <div className="flex ">
-                    <Button
-                      onClick={() => {
-                        if (noOfCases > 1) {
-                          setNoOfCases((prev) => prev - 1);
-                        } else {
-                          toast.error("Minimum number of items reached");
-                        }
-                      }}
-                    >
-                      <Minus />
-                    </Button>
-                    <input
-                      className="text-center px-2"
-                      value={noOfCases}
-                      type="number"
-                      disabled
-                      max={10}
-                      min={1}
-                      name=""
-                      id=""
-                      onChange={(e) => {
-                        const number = Number(e.target.value);
-                        if (number < 1) {
-                          return toast.error("Minimum quantity is 1 case");
-                        }
-                        if (number > 10) {
-                          return toast.error("Maximum quantity is 10 case");
-                        }
-                        setNoOfCases(number);
-                      }}
-                    />
-                    <Button
-                      onClick={() => {
-                        if (noOfCases < 10) {
-                          setNoOfCases((prev) => prev + 1);
-                        } else {
-                          toast.error("Maximum number of items reached");
-                        }
-                      }}
-                    >
-                      <Plus />
-                    </Button>
-                  </div>
-                </div>
-                <div className="flex items-center justify-between py-1 mt-2">
-                  <p className="text-gray-600 capitalize">Base Price</p>
-                  <p className="font-medium text-gray-900">
-                    {formatPrice(PRODUCT_PRICES.material[material!])}
-                  </p>
-                </div>
-                {finish === "textured" && (
-                  <div className="flex items-center justify-between py-1 mt-2">
-                    <p className="text-gray-600">Finish Price</p>
-                    <p className="font-medium text-gray-900">
-                      {formatPrice(PRODUCT_PRICES.finished.textured)}
-                    </p>
-                  </div>
-                )}
-                <div className="flex items-center justify-between py-1 mt-2">
-                  <p className="text-gray-600 capitalize">Delivery Charge</p>
-                  <p className="font-medium text-gray-900">
-                    {formatPrice(allValues.city.deliveryCharge)}
-                  </p>
-                </div>
-                <div className="my-2 h-px bg-gray-200" />
-                <div className="flex items-center justify-between py-2">
-                  <p className="text-gray-900 font-semibold">Order total</p>
-                  <p className="font-semibold text-gray-900">
-                    {formatPrice(totalprice)}
-                  </p>
+        </div>
+        <div className="mt-8 w-full   col-span-full">
+          <div className="bg-gray-50 p-6 rounded-lg sm:p-8 border border-gray-200">
+            <div className="flow-root text-sm">
+              <div className="flex items-center justify-between py-1 mt-2">
+                <p className="text-gray-600 capitalize">Quantity</p>
+                <div className="flex ">
+                  <Button
+                    onClick={() => {
+                      if (noOfCases > 1) {
+                        setNoOfCases((prev) => prev - 1);
+                      } else {
+                        toast.error("Minimum number of items reached");
+                      }
+                    }}
+                  >
+                    <Minus />
+                  </Button>
+                  <input
+                    className="text-center px-2"
+                    value={noOfCases}
+                    type="number"
+                    disabled
+                    max={10}
+                    min={1}
+                    name=""
+                    id=""
+                    onChange={(e) => {
+                      const number = Number(e.target.value);
+                      if (number < 1) {
+                        return toast.error("Minimum quantity is 1 case");
+                      }
+                      if (number > 10) {
+                        return toast.error("Maximum quantity is 10 case");
+                      }
+                      setNoOfCases(number);
+                    }}
+                  />
+                  <Button
+                    onClick={() => {
+                      if (noOfCases < 10) {
+                        setNoOfCases((prev) => prev + 1);
+                      } else {
+                        toast.error("Maximum number of items reached");
+                      }
+                    }}
+                  >
+                    <Plus />
+                  </Button>
                 </div>
               </div>
+              <div className="flex items-center justify-between py-1 mt-2">
+                <p className="text-gray-600 capitalize">Base Price</p>
+                <p className="font-medium text-gray-900">
+                  {formatPrice(PRODUCT_PRICES.material[material!])}
+                </p>
+              </div>
+              {finish === "textured" && (
+                <div className="flex items-center justify-between py-1 mt-2">
+                  <p className="text-gray-600">Finish Price</p>
+                  <p className="font-medium text-gray-900">
+                    {formatPrice(PRODUCT_PRICES.finished.textured)}
+                  </p>
+                </div>
+              )}
+              <div className="flex items-center justify-between py-1 mt-2">
+                <p className="text-gray-600 capitalize">Delivery Charge</p>
+                <p className="font-medium text-gray-900">
+                  {formatPrice(allValues.city.deliveryCharge)}
+                </p>
+              </div>
+              <div className="my-2 h-px bg-gray-200" />
+              <div className="flex items-center justify-between py-2">
+                <p className="text-gray-900 font-semibold">Order total</p>
+                <p className="font-semibold text-gray-900">
+                  {formatPrice(totalprice)}
+                </p>
+              </div>
             </div>
+          </div>
 
-            <div className="flex space-x-4 mt-8 justify-end pb-12">
-              <Button
-                onClick={() => addToCart()}
-                isLoading={isAddingToCart}
-                disabled={isAddingToCart}
-                className="px-4 sm:px-6 lg:px-8"
-              >
-                Add To Cart
-                <ShoppingCart className="h-4 w-4 ml-1.5 inline" />
-              </Button>{" "}
-              <Button
-                onClick={handleSubmit((shippingAddressData) =>
-                  handleCheckout(shippingAddressData)
-                )}
-                isLoading={isCheckingOut || isPending}
-                disabled={isCheckingOut || isPending}
-                className="px-4 sm:px-6 lg:px-8"
-              >
-                Check out
-                <ShoppingBag className="h-4 w-4 ml-1.5 inline" />
-              </Button>{" "}
-            </div>
+          <div className="flex space-x-4 mt-8 justify-end pb-12">
+            <Button
+              onClick={() => addToCart()}
+              isLoading={isAddingToCart}
+              disabled={isAddingToCart}
+              className="px-4 sm:px-6 lg:px-8"
+            >
+              Add To Cart
+              <ShoppingCart className="h-4 w-4 ml-1.5 inline" />
+            </Button>{" "}
+            <Button
+              onClick={handleSubmit((shippingAddressData) =>
+                handleCheckout(shippingAddressData)
+              )}
+              isLoading={isCheckingOut || isPending}
+              disabled={isCheckingOut || isPending}
+              className="px-4 sm:px-6 lg:px-8"
+            >
+              Check out
+              <ShoppingBag className="h-4 w-4 ml-1.5 inline" />
+            </Button>{" "}
           </div>
         </div>
       </div>
-      <div className="flex  max-w-full justify-center items-center gap-1 py-4 pt-24">
+      <div className="flex  max-w-full justify-center sm:items-center gap-1 py-4 pt-24">
         <Info className="h-4 w-4 text-green-600" />
         <p className=" text-xs font-medium text-center ">
           The above case displayed is for preview purpose only, you will be

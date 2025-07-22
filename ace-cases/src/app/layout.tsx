@@ -6,6 +6,7 @@ import Footer from "@/components/organisms/footer";
 import { Toaster } from "sonner";
 import Providers from "@/components/templates/providers";
 import OrderReceivedEmail from "@/components/organisms/order-recieved-email";
+import { constructMetadata } from "@/lib/utils";
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -16,10 +17,7 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: "acecases",
-  description: "Best brand in nepal for customized phone cases",
-};
+export const metadata: Metadata = constructMetadata({});
 
 export default function RootLayout({
   children,

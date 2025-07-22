@@ -482,7 +482,7 @@ function DesignConfigurator({
           </div>
         </div>
       </div>
-      <div className="flex  max-w-full justify-center items-center gap-1 py-4 ">
+      <div className="flex  max-w-full justify-center sm:items-center gap-1 py-4 ">
         <Info className="h-4 w-4 text-green-600" />
         <p className=" text-xs font-medium text-center ">
           The above case is for design purpose only, you will be delivered your
