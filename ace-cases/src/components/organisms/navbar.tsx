@@ -4,32 +4,43 @@ import MaxWidthComponent from "../containers/max-width-container";
 import Link from "next/link";
 import { Button, buttonVariants } from "../ui/button";
 import { ArrowRight, ShoppingBag, ShoppingCart } from "lucide-react";
-import { getOrdersAndCartStats } from "@/app/actions";
 import { useKindeAuth } from "@kinde-oss/kinde-auth-nextjs";
 import { useQuery } from "@tanstack/react-query";
 // ghost button for nav ,
 function Navbar() {
-  const { user, getPermissions, isAuthenticated } = useKindeAuth();
+  const { getPermissions, isAuthenticated } = useKindeAuth();
   const [numberOfCarts, setNumberOfCarts] = useState(0);
   const [numberOfOrders, setNumberOfOrders] = useState(0);
   const permissions = getPermissions();
   const isAdmin = useMemo(() => {
     return permissions?.permissions?.includes("order-administrator");
   }, [permissions]);
-  const { data, isFetched } = useQuery({
+  const {
+    data: res,
+    isFetched,
+    error,
+  } = useQuery({
     queryKey: ["getNoOfOrdersAndCart"],
-    queryFn: async () => await getOrdersAndCartStats(),
+    queryFn: async () => {
+      const response = await fetch("/api/navbar");
+      const data: {
+        data: {
+          cartResponse: number;
+          orderResponse: number;
+        };
+      } = await response.json();
+      return data;
+    },
   });
 
   useEffect(() => {
-    console.log(data, "data");
-    if (data?.cartResponse) {
-      setNumberOfCarts(data.cartResponse);
+    if (res?.data.cartResponse) {
+      setNumberOfCarts(res.data.cartResponse);
     }
-    if (data?.orderResponse) {
-      setNumberOfOrders(data.orderResponse);
+    if (res?.data.orderResponse) {
+      setNumberOfOrders(res.data.orderResponse);
     }
-  }, [isFetched]);
+  }, [isFetched, res]);
 
   return (
     <nav

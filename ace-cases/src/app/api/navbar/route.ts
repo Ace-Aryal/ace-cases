@@ -1,19 +1,14 @@
-"use server";
 import { prisma } from "@/lib/prisma";
 import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
-import { error } from "console";
+import { NextResponse } from "next/server";
 
-export async function getOrdersAndCartStats() {
+export async function GET() {
   const { getUser } = getKindeServerSession();
   try {
     const user = await getUser();
     console.log("user", user);
     if (!user) {
-      return {
-        error: "No user found",
-        cartResponse: null,
-        orderResponse: null,
-      };
+      throw new Error("Unauthorized");
     }
     const [cartResponse, orderResponse] = await Promise.all([
       prisma.cart.count({
@@ -28,18 +23,22 @@ export async function getOrdersAndCartStats() {
         },
       }),
     ]);
-    console.log(cartResponse, orderResponse);
-    return {
-      error: null,
-      cartResponse,
-      orderResponse,
-    };
+    return NextResponse.json(
+      {
+        data: {
+          cartResponse,
+          orderResponse,
+        },
+      },
+      {
+        status: 200,
+      }
+    );
   } catch (error) {
     console.error(error);
-    return {
-      error,
-      cartResponse: null,
-      orderResponse: null,
-    };
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : "Server error" },
+      { status: 500 }
+    );
   }
 }
