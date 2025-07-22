@@ -12,14 +12,7 @@ import { notFound, useSearchParams } from "next/navigation";
 import React from "react";
 import dynamic from "next/dynamic";
 import { ShippingPDFDocument } from "./pdf-page";
-const PDFViewer = dynamic(
-  () => import("@react-pdf/renderer").then((mod) => mod.PDFViewer),
-  { ssr: false }
-);
-const PDFDownloadLink = dynamic(
-  () => import("@react-pdf/renderer").then((mod) => mod.PDFDownloadLink),
-  { ssr: false }
-);
+import { PDFViewer, PDFDownloadLink } from "@react-pdf/renderer";
 
 export type shippingPdfData = {
   name: string;

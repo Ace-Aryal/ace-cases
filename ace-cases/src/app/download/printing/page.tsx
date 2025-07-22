@@ -2,19 +2,10 @@
 import { Button } from "@/components/ui/button";
 import { caseColor, CaseFinish, CaseMaterial } from "@/generated/prisma";
 import { Download } from "lucide-react";
-import Link from "next/link";
 import { notFound, useSearchParams } from "next/navigation";
 import React from "react";
 import { PrintingPDFDocument } from "./pdf-page";
-import dynamic from "next/dynamic";
-const PDFViewer = dynamic(
-  () => import("@react-pdf/renderer").then((mod) => mod.PDFViewer),
-  { ssr: false }
-);
-const PDFDownloadLink = dynamic(
-  () => import("@react-pdf/renderer").then((mod) => mod.PDFDownloadLink),
-  { ssr: false }
-);
+import { PDFViewer, PDFDownloadLink } from "@react-pdf/renderer";
 
 export type printingPdfData = {
   orderId: string;
