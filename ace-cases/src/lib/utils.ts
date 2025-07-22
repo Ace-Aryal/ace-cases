@@ -21,7 +21,7 @@ export function mapOrderStatus(rawOrderStatus: string) {
 }
 
 export function constructMetadata({
-  title = "AceCases - Custom phone cases in nepal",
+  title = "AceCases - Custom phone cases in Nepal",
   description = "Create high quality custom phone cases in seconds by your own hand",
   image = "/acecases-high-resolution-logo.png",
   icons = "/favicon.ico",
