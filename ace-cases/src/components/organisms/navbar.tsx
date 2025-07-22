@@ -1,43 +1,36 @@
-import React from "react";
+"use client";
+import React, { useEffect, useMemo, useState } from "react";
 import MaxWidthComponent from "../containers/max-width-container";
 import Link from "next/link";
 import { Button, buttonVariants } from "../ui/button";
 import { ArrowRight, ShoppingBag, ShoppingCart } from "lucide-react";
-
-import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
-import { prisma } from "@/lib/prisma";
+import { getOrdersAndCartStats } from "@/app/actions";
+import { useKindeAuth } from "@kinde-oss/kinde-auth-nextjs";
+import { useQuery } from "@tanstack/react-query";
 // ghost button for nav ,
-async function Navbar() {
-  const { getUser, getPermissions, getRoles } = getKindeServerSession();
-  const user = await getUser();
-  const permissionsObj = await getPermissions();
+function Navbar() {
+  const { user, getPermissions, isAuthenticated } = useKindeAuth();
+  const [numberOfCarts, setNumberOfCarts] = useState(0);
+  const [numberOfOrders, setNumberOfOrders] = useState(0);
+  const permissions = getPermissions();
+  const isAdmin = useMemo(() => {
+    return permissions?.permissions?.includes("order-administrator");
+  }, [permissions]);
+  const { data, isFetched } = useQuery({
+    queryKey: ["getNoOfOrdersAndCart"],
+    queryFn: async () => await getOrdersAndCartStats(),
+  });
 
-  const isAdmin =
-    permissionsObj?.permissions.includes("order-administrator") ??
-    process.env.ADMIN_ONE_EMAIL === user?.email; // RBAC
-  let noOfCartItems = 0;
-  let noOfOrderItems = 0;
-  if (user) {
-    const [cartResponse, orderResponse] = await Promise.all([
-      prisma.cart.count({
-        where: {
-          userId: user.id,
-        },
-      }),
-      prisma.order.count({
-        where: {
-          isPaid: true,
-          userId: user.id,
-        },
-      }),
-    ]);
-    if (cartResponse) {
-      noOfCartItems = cartResponse;
+  useEffect(() => {
+    console.log(data, "data");
+    if (data?.cartResponse) {
+      setNumberOfCarts(data.cartResponse);
     }
-    if (orderResponse) {
-      noOfOrderItems = orderResponse;
+    if (data?.orderResponse) {
+      setNumberOfOrders(data.orderResponse);
     }
-  }
+  }, [isFetched]);
+
   return (
     <nav
       className="sticky z-[100] w-full h-14 inset-x-0 border-b border-gray-200 top-0 
@@ -50,7 +43,7 @@ async function Navbar() {
             <span className="text-green-600">ace</span>cases
           </Link>
           <div className="h-full flex items-center sm:space-x-4">
-            {user ? (
+            {isAuthenticated ? (
               <>
                 <Link
                   href="/orders"
@@ -60,9 +53,9 @@ async function Navbar() {
                     variant: "ghost",
                   })} relative `}
                 >
-                  {noOfOrderItems > 0 && (
+                  {numberOfOrders > 0 && (
                     <div className="absolute text-[0.65rem] text-center -right-0 -top-0 min-h-3.5 min-w-3.5 rounded-full bg-green-600 text-white">
-                      {noOfOrderItems}
+                      {numberOfOrders}
                     </div>
                   )}
                   <ShoppingBag className="h-8 w-8  "></ShoppingBag>
@@ -75,9 +68,9 @@ async function Navbar() {
                     variant: "ghost",
                   })} relative`}
                 >
-                  {noOfCartItems > 0 && (
+                  {numberOfCarts > 0 && (
                     <div className="absolute text-[0.65rem] text-center -right-0 -top-0 min-h-3.5 min-w-3.5 rounded-full bg-green-600 text-white">
-                      {noOfCartItems}
+                      {numberOfCarts}
                     </div>
                   )}
                   <ShoppingCart className="h-8 w-8 " />

@@ -3,8 +3,6 @@ import React from "react";
 import OrderCard from "./order-card";
 import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
 import { prisma } from "@/lib/prisma";
-import { capitalize } from "@/lib/capitalize";
-import { mapOrderStatus } from "@/lib/utils";
 
 async function ViewOrdersPage() {
   const { getUser } = getKindeServerSession();

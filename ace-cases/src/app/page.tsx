@@ -12,7 +12,7 @@ export default function Home() {
     <div>
       <section>
         <MaxWidthComponent
-          className="pt-10 pb-24 lg:grid lg:grid-cols-3 sm:pb-32 lg:space-x-0
+          className="pt-4 sm:pt-10 pb-24 lg:grid lg:grid-cols-3 sm:pb-32 lg:space-x-0
        xl:space-x-8 lg:pt-24 xl:pt-32 lg:pb-52"
         >
           <div className="mx-auto relative col-span-2 text-center lg:text-left flex flex-col items-center lg:items-start">
@@ -27,7 +27,7 @@ export default function Home() {
               />
             </div>
             <h1
-              className="w-fit relative tracking-tight text-balance  mt-16 font-bold 
+              className="w-fit relative tracking-tight text-balance  sm:mt-16 font-bold 
         !leading-tight text-gray-900 text-5xl  md:text-6xl lg:text-7xl"
             >
               Your Image on a{" "}
