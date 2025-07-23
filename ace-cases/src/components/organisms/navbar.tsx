@@ -34,10 +34,10 @@ function Navbar() {
   });
 
   useEffect(() => {
-    if (res?.data.cartResponse) {
+    if (res?.data?.cartResponse) {
       setNumberOfCarts(res.data.cartResponse);
     }
-    if (res?.data.orderResponse) {
+    if (res?.data?.orderResponse) {
       setNumberOfOrders(res.data.orderResponse);
     }
   }, [isFetched, res]);
