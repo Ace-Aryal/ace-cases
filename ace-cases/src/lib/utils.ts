@@ -50,7 +50,7 @@ export function constructMetadata({
     ],
     title: title
       ? `${title} | AceCases `
-      : "AceCases | Create your own custom phonecases",
+      : "AceCases | Create your own custom phone cases",
     description,
     openGraph: {
       title,
