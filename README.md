@@ -1,2 +1,2 @@
 # ace-cases
--Ace Cases (WIP) is a web platform for direct conusmers to order customized phone cases.
+Order your own phone cases with own design in nepal.
