@@ -6,8 +6,11 @@ import { Button, buttonVariants } from "../ui/button";
 import { ArrowRight, ShoppingBag, ShoppingCart } from "lucide-react";
 import { useKindeAuth } from "@kinde-oss/kinde-auth-nextjs";
 import { useQuery } from "@tanstack/react-query";
+import { usePathname } from "next/navigation";
+import { cn } from "@/lib/utils";
 // ghost button for nav ,
 function Navbar() {
+  const pathname = usePathname();
   const { getPermissions, isAuthenticated } = useKindeAuth();
   const [numberOfCarts, setNumberOfCarts] = useState(0);
   const [numberOfOrders, setNumberOfOrders] = useState(0);
@@ -41,7 +44,15 @@ function Navbar() {
       setNumberOfOrders(res.data.orderResponse);
     }
   }, [isFetched, res]);
-
+  const isActive = (initialPath: string) => {
+    if (
+      (pathname === initialPath || pathname.startsWith(initialPath)) &&
+      pathname !== "/"
+    ) {
+      return true;
+    }
+    return false;
+  };
   return (
     <nav
       className="sticky z-[100] w-full h-14 inset-x-0 border-b border-gray-200 top-0 
@@ -49,7 +60,12 @@ function Navbar() {
     >
       <MaxWidthComponent>
         {/* navbar takes fullwidth but navlinks do not they take just as the content takes that */}
-        <div className="h-14 flex items-center justify-between border-b border-zinc-200">
+        <div
+          className={cn(
+            "h-14 flex items-center justify-between border-b border-zinc-200",
+            {}
+          )}
+        >
           <Link href="/" className="flex z-40  font-semibold text-xl">
             <span className="text-green-600">ace</span>cases
           </Link>
@@ -59,13 +75,24 @@ function Navbar() {
                 <Link
                   href="/orders"
                   title="Orders"
-                  className={`${buttonVariants({
-                    size: "sm",
-                    variant: "ghost",
-                  })} relative `}
+                  className={cn(
+                    `${buttonVariants({
+                      size: "sm",
+                      variant: "ghost",
+                    })} relative `,
+                    {
+                      "bg-green-100 text-green-600": isActive("/orders"),
+                    }
+                  )}
                 >
                   {numberOfOrders > 0 && (
-                    <div className="absolute text-[0.65rem] text-center -right-0 -top-0 min-h-3.5 min-w-3.5 rounded-full bg-green-600 text-white">
+                    <div
+                      className={cn(
+                        `absolute text-[0.65rem] text-center -right-0 -top-0 min-h-3.5 min-w-3.5 rounded-full
+                     bg-green-600 text-white`,
+                        {}
+                      )}
+                    >
                       {numberOfOrders}
                     </div>
                   )}
@@ -74,13 +101,23 @@ function Navbar() {
                 <Link
                   title="Cart"
                   href="/cart"
-                  className={`${buttonVariants({
-                    size: "sm",
-                    variant: "ghost",
-                  })} relative`}
+                  className={cn(
+                    `${buttonVariants({
+                      size: "sm",
+                      variant: "ghost",
+                    })} relative`,
+                    {
+                      "bg-green-100 text-green-600": isActive("/cart"),
+                    }
+                  )}
                 >
                   {numberOfCarts > 0 && (
-                    <div className="absolute text-[0.65rem] text-center -right-0 -top-0 min-h-3.5 min-w-3.5 rounded-full bg-green-600 text-white">
+                    <div
+                      className={cn(
+                        `absolute text-[0.65rem] text-center -right-0 -top-0 min-h-3.5 min-w-3.5 rounded-full
+                     bg-green-600 text-white`
+                      )}
+                    >
                       {numberOfCarts}
                     </div>
                   )}
@@ -99,10 +136,15 @@ function Navbar() {
                 {isAdmin && (
                   <Link
                     href="/dashboard"
-                    className={buttonVariants({
-                      size: "sm",
-                      variant: "ghost",
-                    })}
+                    className={cn(
+                      buttonVariants({
+                        size: "sm",
+                        variant: "ghost",
+                      }),
+                      {
+                        "bg-green-100 text-green-600": isActive("/dashboard"),
+                      }
+                    )}
                   >
                     Dashboard
                   </Link>
