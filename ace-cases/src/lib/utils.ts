@@ -32,6 +32,22 @@ export function constructMetadata({
   icons?: string;
 }): Metadata {
   return {
+    authors: [
+      { name: "Dipesh Aryal", url: "aryaldipesh.com.np" },
+      { name: "Ace Aryal" },
+    ],
+    keywords: [
+      "Ace Cases",
+      "acecases",
+      "phone cases",
+      "phone",
+      "cover",
+      "phone cover",
+      "iphone",
+      "cases",
+      "iphone phone cases",
+      "custom phone cases",
+    ],
     title: title
       ? `${title} | AceCases `
       : "AceCases | Create your own custom phonecases",
@@ -40,6 +56,7 @@ export function constructMetadata({
       title,
       description,
       images: [{ url: image }],
+      siteName: "AceCases",
     },
     twitter: {
       card: "summary_large_image",
