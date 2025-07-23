@@ -139,7 +139,7 @@ export const ShippingPDFDocument = ({
           </View>
 
           <View style={styles.row}>
-            <Text style={styles.label}>Email</Text>
+            <Text style={styles.label}>Phone</Text>
             <Text style={styles.value}>
               {decodedData.shippingAddress.phoneNumber}
             </Text>
