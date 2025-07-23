@@ -3,7 +3,11 @@ import React from "react";
 import OrderCard from "./order-card";
 import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
 import { prisma } from "@/lib/prisma";
-
+import { Metadata } from "next";
+import { constructMetadata } from "@/lib/utils";
+export const metadata: Metadata = constructMetadata({
+  title: "Your orders ",
+});
 async function ViewOrdersPage() {
   const { getUser } = getKindeServerSession();
   const user = await getUser();

@@ -21,7 +21,7 @@ export function mapOrderStatus(rawOrderStatus: string) {
 }
 
 export function constructMetadata({
-  title = "AceCases - Custom phone cases in Nepal",
+  title,
   description = "Create high quality custom phone cases in seconds by your own hand",
   image = "/acecases-high-resolution-logo.png",
   icons = "/favicon.ico",
@@ -32,7 +32,9 @@ export function constructMetadata({
   icons?: string;
 }): Metadata {
   return {
-    title,
+    title: title
+      ? `${title} | AceCases `
+      : "AceCases | Create your own custom phonecases",
     description,
     openGraph: {
       title,
@@ -44,6 +46,8 @@ export function constructMetadata({
       title,
       description,
       images: [image],
+      creator: "Dipesh Aryal",
+      creatorId: "acearyal404@twitter.io",
     },
     icons,
   };
