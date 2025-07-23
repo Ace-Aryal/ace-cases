@@ -8,8 +8,10 @@ import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
 import z from "zod";
 import { v4 as uuidV4 } from "uuid";
 import { generateEsewaSignature } from "@/lib/generateEsewaSignature";
+import { revalidatePath } from "next/cache";
 
 const shippingAddressSchema = z.object({
+  receiverName: z.string(),
   province: z.string(),
   city: z.string().min(3),
   deliveryCharge: z.number().min(0, "Invalid delivery charge"),
@@ -172,6 +174,7 @@ export const addToCartServerAction = async ({
   if (!createCartResponse.id) {
     throw new Error("Failed to add item to cart");
   }
+  revalidatePath("/");
   return createCartResponse;
 };
 

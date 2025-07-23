@@ -70,6 +70,7 @@ function DesignPreview({
   const [showConfetti, setShowConfetti] = useState(false);
   const [noOfCases, setNoOfCases] = useState(1);
   const shippingAddressSchema = z.object({
+    receiverName: z.string().min(3, "Enter valid name"),
     province: provinceSchema,
     city: citySchema,
     localLevel: localLevelsSchema,
@@ -148,13 +149,21 @@ function DesignPreview({
       if (!validationResult.success) {
         throw new Error("Please make sure your shipping address is configured");
       }
-      const { province, city, localLevel, address, street, phoneNumber } =
-        formData;
+      const {
+        province,
+        city,
+        localLevel,
+        address,
+        street,
+        phoneNumber,
+        receiverName,
+      } = formData;
 
       const { esewa: paymentData, order } = await createCheckoutSession({
         configId: configuration.id,
         noOfItems: noOfCases,
         shippingAddress: {
+          receiverName,
           province: province.value,
           city: city.value,
           deliveryCharge: city.deliveryCharge,
@@ -278,8 +287,22 @@ function DesignPreview({
               <h3 className="font-medium text-md text-zinc-950 mb-4">
                 Shipping Address
               </h3>
+
               <div className="flex flex-col space-y-2 ">
-                <div className="flex justify-between items-cente space-x-3r">
+                <div className="flex justify-between items-center space-x-3">
+                  <Label>Receiver</Label>
+                  <Input
+                    {...register("receiverName")}
+                    className="w-[240px] bg-white"
+                    placeholder="Enter local street/area"
+                  />
+                </div>
+                {errors?.receiverName && (
+                  <p className="text-sm text-red-600 ">
+                    {errors.receiverName?.message}
+                  </p>
+                )}
+                <div className="flex justify-between items-center space-x-3">
                   <Label>Phone No.</Label>
                   <Input
                     type="number"
@@ -294,8 +317,8 @@ function DesignPreview({
                   </p>
                 )}
                 <div className="flex justify-between ">
-                  {" "}
-                  <Label className="text-md">Province</Label>
+                  <Label>Province</Label>
+
                   <Controller
                     name="province"
                     control={control}

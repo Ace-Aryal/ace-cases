@@ -7,7 +7,7 @@ import {
   StyleSheet,
   View,
 } from "@react-pdf/renderer";
-import { shippingPdfData } from "./page";
+import { shippingPdfData } from "./inner-page";
 import { capitalize } from "@/lib/capitalize";
 
 const styles = StyleSheet.create({
@@ -127,6 +127,12 @@ export const ShippingPDFDocument = ({
             </Text>
           </View>
 
+          <View style={styles.row}>
+            <Text style={styles.label}>Receiver</Text>
+            <Text style={styles.value}>
+              {decodedData.shippingAddress.receiverName}
+            </Text>
+          </View>
           <View style={styles.row}>
             <Text style={styles.label}>Email</Text>
             <Text style={styles.value}>{decodedData.email}</Text>

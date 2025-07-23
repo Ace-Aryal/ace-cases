@@ -2,10 +2,8 @@
 import { Button } from "@/components/ui/button";
 import { ShippingAddress } from "@/generated/prisma";
 import { Download } from "lucide-react";
-import Link from "next/link";
 import { notFound, useSearchParams } from "next/navigation";
 import React from "react";
-import dynamic from "next/dynamic";
 import { ShippingPDFDocument } from "./pdf-page";
 import { PDFViewer, PDFDownloadLink } from "@react-pdf/renderer";
 
@@ -25,9 +23,7 @@ function DownloadShippingData() {
   const decodedData: shippingPdfData = JSON.parse(
     Buffer.from(data, "base64").toString()
   );
-  function handleDownload() {
-    const element = document.getElementById("noteContainer") as HTMLDivElement;
-  }
+
   return (
     <div className="w-full h-full flex flex-col items-center mb-8 space-y-4 py-4">
       <div className="w-full flex justify-center">
@@ -40,10 +36,7 @@ function DownloadShippingData() {
           document={<ShippingPDFDocument decodedData={decodedData} />}
           fileName={`printing-${decodedData.orderId}.pdf`}
         >
-          <Button
-            className="flex gap-1.5 cursor-pointer"
-            onClick={handleDownload}
-          >
+          <Button className="flex gap-1.5 cursor-pointer">
             <Download />
             Download
           </Button>

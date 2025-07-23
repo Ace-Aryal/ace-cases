@@ -54,9 +54,8 @@ import { cn, formatPrice } from "@/lib/utils";
 import StatusDropdown from "./status-dropdown";
 import Link from "next/link";
 import { capitalize } from "@/lib/capitalize";
-import { printingPdfData } from "../download/printing/page";
-import { findSourceMap } from "node:module";
-import { shippingPdfData } from "../download/shipping/page";
+import { printingPdfData } from "../download/printing/inner-page";
+import { shippingPdfData } from "../download/shipping/inner-page";
 
 export const columns: ColumnDef<TableData>[] = [
   {
@@ -83,6 +82,15 @@ export const columns: ColumnDef<TableData>[] = [
 
       return <div className="pl-3">{orderedAt.toDateString()}</div>;
     },
+  },
+
+  {
+    // this is the way to do for the nested objects
+    id: "receiver", // or "userEmail" to be more precise
+    accessorFn: (row) => row.shippingAddress.receiverName,
+    header: "Reciever",
+    cell: ({ getValue }) => getValue(),
+    filterFn: "includesString", // built-in string matchinga
   },
   {
     // this is the way to do for the nested objects
@@ -152,6 +160,7 @@ export const columns: ColumnDef<TableData>[] = [
 
       const { email } = user;
       const printingPdfData: printingPdfData = {
+        receiverName: shippingAddress.receiverName,
         orderId,
         material: material as CaseMaterial,
         color: color as caseColor,

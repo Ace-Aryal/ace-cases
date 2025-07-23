@@ -100,6 +100,7 @@ model Cart {
 
 model ShippingAddress {
   id             String  @id @default(cuid())
+  receiverName   String
   deliveryCharge Float
   houseNumber    String? @default("")
   street         String

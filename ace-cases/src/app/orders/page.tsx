@@ -30,11 +30,15 @@ async function ViewOrdersPage() {
         <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-center mb-8">
           Your orders
         </h1>
-        <div className="w-fit grid grid-cols-1 gap-6 sm:grid-cols-3">
-          {orders.map((order) => {
-            return <OrderCard orderObject={order} key={order.id} />;
-          })}
-        </div>
+        {orders.length > 0 ? (
+          <div className="w-fit grid grid-cols-1 gap-6 sm:grid-cols-3">
+            {orders.map((order) => {
+              return <OrderCard key={order.id} orderObject={order} />;
+            })}
+          </div>
+        ) : (
+          <p>Your order list is empty</p>
+        )}
       </div>
     </MaxWidthComponent>
   );

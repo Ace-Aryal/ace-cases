@@ -8,6 +8,7 @@ import { PrintingPDFDocument } from "./pdf-page";
 import { PDFViewer, PDFDownloadLink } from "@react-pdf/renderer";
 
 export type printingPdfData = {
+  receiverName: string;
   orderId: string;
   material: CaseMaterial;
   color: caseColor;
@@ -26,9 +27,7 @@ function DownloadPrintingData() {
   const decodedData: printingPdfData = JSON.parse(
     Buffer.from(data, "base64").toString()
   );
-  function handleDownload() {
-    const element = document.getElementById("noteContainer") as HTMLDivElement;
-  }
+
   return (
     <div className="w-full h-full flex flex-col items-center mb-8 space-y-4 py-4">
       <div className="w-full flex justify-center">
@@ -41,10 +40,7 @@ function DownloadPrintingData() {
           document={<PrintingPDFDocument decodedData={decodedData} />}
           fileName={`printing-${decodedData.orderId}.pdf`}
         >
-          <Button
-            className="flex gap-1.5 cursor-pointer"
-            onClick={handleDownload}
-          >
+          <Button className="flex gap-1.5 cursor-pointer">
             <Download />
             Download
           </Button>

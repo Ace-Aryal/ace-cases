@@ -14,6 +14,8 @@ import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
 import { notFound } from "next/navigation";
 import React from "react";
 import { DashboardDatatable } from "./data-table";
+import { ErrorBoundary } from "@/components/templates/error-boundary";
+import ErrorCard from "@/components/templates/general-error-page";
 
 async function DashboardPage({
   searchParams,
@@ -44,7 +46,6 @@ async function DashboardPage({
       configuration: true,
     },
   });
-  const totalPages = await prisma.order.count();
   const lastWeekSum = await prisma.order.aggregate({
     where: {
       isPaid: true,
@@ -112,7 +113,9 @@ async function DashboardPage({
             </Card>
           </div>
           <h1 className="text-4xl font-bold tracking-tight">Incoming Orders</h1>
-          <DashboardDatatable orders={orders} />
+          <ErrorBoundary fallback={<ErrorCard />}>
+            <DashboardDatatable orders={orders} />
+          </ErrorBoundary>
         </div>
       </div>
     </div>

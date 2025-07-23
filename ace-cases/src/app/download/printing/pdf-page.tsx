@@ -7,7 +7,7 @@ import {
   StyleSheet,
   View,
 } from "@react-pdf/renderer";
-import { printingPdfData } from "./page";
+import { printingPdfData } from "./inner-page";
 
 const styles = StyleSheet.create({
   page: {
@@ -99,7 +99,10 @@ export const PrintingPDFDocument = ({
             <Text style={styles.label}>Finish</Text>
             <Text style={styles.value}>{decodedData.finish}</Text>
           </View>
-
+          <View style={styles.row}>
+            <Text style={styles.label}>Receiver</Text>
+            <Text style={styles.value}>{decodedData.receiverName}</Text>
+          </View>
           <View style={styles.row}>
             <Text style={styles.label}>Email</Text>
             <Text style={styles.nonCapValue}>{decodedData.email}</Text>

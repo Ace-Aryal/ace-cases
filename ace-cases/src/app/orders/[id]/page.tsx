@@ -38,7 +38,9 @@ async function viewOrderPage({
     <div className="bg-white">
       <div className="mx-auto  max-w-3xl px-4 py-16 sm:px-6 sm:py-24  lg:px-8">
         <div className="max-w-xl ">
-          <p className="text-base font-medium text-primary">Thank you!</p>
+          <p className="text-base font-medium text-primary">
+            Thank you {shippingAddress.receiverName}!
+          </p>
           <h1 className="mt-2 text-4xl font-bold tracking-tight sm:text-5xl ">
             {statusHeading}{" "}
           </h1>

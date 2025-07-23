@@ -6,6 +6,7 @@ import { Resend } from "resend";
 import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
 import OrderReceivedEmail from "@/components/organisms/order-recieved-email";
 import { Order } from "@/generated/prisma";
+import { revalidatePath } from "next/cache";
 type EsewaResponse = {
   transaction_code: string;
   status: string;
@@ -80,6 +81,7 @@ export default async function OrderSuccessPage({
       </div>
     );
   }
+
   return (
     <div className="min-h-screen flex flex-col items-center justify-center  text-green-700 px-4">
       <div className="flex flex-col   items-center gap-4 max-w-md text-center">

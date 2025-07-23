@@ -106,7 +106,7 @@ export default function Home() {
                   <Star className="text-green-600 h-4 w-4 fill-green-600" />
                 </div>
                 <p>
-                  <span className="font-semibold">1,500</span>happy customers
+                  <span className="font-semibold">1,500</span> happy customers
                 </p>
               </div>
             </div>
