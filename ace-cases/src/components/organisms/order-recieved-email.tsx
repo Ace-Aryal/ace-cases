@@ -37,15 +37,15 @@ function OrderReceivedEmail({
       <Body style={main}>
         <Container style={container}>
           <Section style={message}>
-            <Img
-              src={`${baseUrl}/snake-3.png`}
-              width="65"
-              height="75"
-              alt="delivery-snake"
-              style={{
-                margin: "auto",
-              }}
-            />
+            <Container style={{ textAlign: "center", fontWeight: 600 }}>
+              <span style={{ fontSize: 24, color: "#16a34a", fontWeight: 600 }}>
+                ace
+              </span>
+              <span style={{ fontSize: 24, color: "black", fontWeight: 600 }}>
+                cases
+              </span>
+            </Container>
+
             <Heading style={global.heading}>Thank you for your order !</Heading>
             <Text style={global.text}>
               We're preparing your package and we will notify you once your
@@ -70,14 +70,20 @@ function OrderReceivedEmail({
           </Section>
           <Hr style={global.hr} />
           <Section style={global.defaultPadding}>
-            <Row style={{ display: "inline-flex", marginBottom: 40 }}>
+            <Row
+              style={{
+                display: "inline-flex",
+                justifyContent: "space-between",
+                marginBottom: 40,
+              }}
+            >
               <Column style={{ width: 170 }}>
                 <Text style={global.paragraphWithBold}>Order ID</Text>
                 <Text style={global.paragraphWithBold}>{orderId}</Text>
               </Column>
               <Column style={{ width: 170 }}>
                 <Text style={global.paragraphWithBold}>Order Date</Text>
-                <Text style={global.paragraphWithBold}>{orderedAt}</Text>
+                <Text style={global.paragraphWithBold}> | {orderedAt}</Text>
               </Column>
             </Row>
           </Section>

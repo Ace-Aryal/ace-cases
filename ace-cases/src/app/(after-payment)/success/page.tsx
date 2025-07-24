@@ -46,33 +46,39 @@ export default async function OrderSuccessPage({
   const { transaction_uuid: orderId, transaction_code } = decoded;
 
   try {
-    const response = await prisma.order.update({
+    const order = await prisma.order.findUnique({
       where: {
         id: orderId,
       },
-      data: {
-        paymentid: transaction_code,
-        isPaid: true,
-      },
-      include: {
-        shippingAddress: true,
-      },
     });
+    if (!order?.isPaid) {
+      const response = await prisma.order.update({
+        where: {
+          id: orderId,
+        },
+        data: {
+          paymentid: transaction_code,
+          isPaid: true,
+        },
+        include: {
+          shippingAddress: true,
+        },
+      });
 
-    // work to be done
-    const emailRes = await resend.emails.send({
-      from: "AceCases <onboarding@resend.dev>",
-      to: user.email,
-      subject: "Thanks for your order",
-      react: OrderReceivedEmail({
-        orderId,
-        shippingAddress: response.shippingAddress,
-        email: user.email,
-        orderedAt: response.createdAt.toLocaleString(),
-      }),
-    });
-    if (!response.id) {
-      throw new Error("Order creation failed");
+      await resend.emails.send({
+        from: "AceCases <onboarding@resend.dev>",
+        to: user.email,
+        subject: "Thanks for your order!",
+        react: OrderReceivedEmail({
+          orderId,
+          shippingAddress: response.shippingAddress,
+          email: user.email,
+          orderedAt: response.createdAt.toLocaleString(),
+        }),
+      });
+      if (!response.id) {
+        throw new Error("Order creation failed");
+      }
     }
   } catch (error) {
     return (
