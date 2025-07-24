@@ -60,8 +60,8 @@ export default async function OrderSuccessPage({
     });
 
     // work to be done
-    await resend.emails.send({
-      from: "AceCases <aryaldeelep@gmail.com>",
+    const emailRes = await resend.emails.send({
+      from: "AceCases <onboarding@resend.dev>",
       to: user.email,
       subject: "Thanks for your order",
       react: OrderReceivedEmail({
