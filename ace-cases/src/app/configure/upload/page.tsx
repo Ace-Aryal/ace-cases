@@ -4,7 +4,7 @@ import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import { Image, Loader2, MousePointerSquareDashed } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import Dropzone, { FileRejection } from "react-dropzone";
 import { toast } from "sonner";
 function UploadPage() {
@@ -59,6 +59,18 @@ function UploadPage() {
   };
 
   const [isPending, startTransition] = useTransition();
+
+  async function fetchData() {
+    try {
+      const response = await fetch("/api/cleanup");
+      console.log(response);
+    } catch (error) {
+      console.error(error);
+    }
+  }
+  useEffect(() => {
+    fetchData();
+  }, []);
   return (
     <div
       className={cn(
