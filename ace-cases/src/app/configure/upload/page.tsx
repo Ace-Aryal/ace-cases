@@ -60,17 +60,7 @@ function UploadPage() {
 
   const [isPending, startTransition] = useTransition();
 
-  async function fetchData() {
-    try {
-      const response = await fetch("/api/cleanup");
-      console.log(response);
-    } catch (error) {
-      console.error(error);
-    }
-  }
-  useEffect(() => {
-    fetchData();
-  }, []);
+ 
   return (
     <div
       className={cn(

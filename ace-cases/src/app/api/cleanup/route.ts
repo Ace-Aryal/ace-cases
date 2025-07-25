@@ -1,13 +1,10 @@
 import cloudinary from "@/lib/cloudinary";
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
-const oneMinuteAgo = new Date(Date.now() - 60 * 1000);
-// const sevenDaysAgo = new Date();
-// sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-// const fiveDaysAgo = new Date();
-// fiveDaysAgo.setDate(fiveDaysAgo.getDate() - 5);
-const sevenDaysAgo = oneMinuteAgo;
-const fiveDaysAgo = oneMinuteAgo;
+const sevenDaysAgo = new Date();
+sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+const fiveDaysAgo = new Date();
+fiveDaysAgo.setDate(fiveDaysAgo.getDate() - 5);
 export async function GET() {
   try {
     const staleOrders = await prisma.order.findMany({
