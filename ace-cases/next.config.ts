@@ -12,6 +12,7 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         hostname: "res.cloudinary.com",
+        pathname: "/dsdevazn9/**",
       },
     ],
   },
